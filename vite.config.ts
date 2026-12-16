@@ -27,20 +27,5 @@ export default defineConfig(() => {
   return {
     base,
     plugins: [react(), tailwindcss(), spa404Plugin()],
-    build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (
-              id.includes('node_modules/three/') ||
-              id.includes('node_modules/@react-three/')
-            ) {
-              return 'three-vendor';
-            }
-            return undefined;
-          },
-        },
-      },
-    },
   };
 });

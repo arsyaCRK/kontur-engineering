@@ -31,10 +31,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck and test
+        run: npx tsc --noEmit && npm test
+
       - name: Build production bundle
-        env:
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
-        run: npm run build
+        run: |
+          REPO_NAME="${{ github.event.repository.name }}"
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            export VITE_BASE_PATH="/"
+          else
+            export VITE_BASE_PATH="/${REPO_NAME}/"
+          fi
+          npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
