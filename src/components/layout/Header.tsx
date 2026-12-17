@@ -232,18 +232,18 @@ export function Header() {
             onClick={toggleTheme}
             aria-label={themeSwitchLabel}
             title={themeTooltip}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-all duration-200 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] active:scale-95"
           >
             {theme === 'dark' ? (
-              <Sun aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+              <Sun key="sun-d" aria-hidden="true" className="kontur-icon-pop h-4 w-4 text-[var(--accent-primary)]" />
             ) : (
-              <Moon aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+              <Moon key="moon-d" aria-hidden="true" className="kontur-icon-pop h-4 w-4 text-[var(--accent-primary)]" />
             )}
           </button>
 
           <Link
             to="/contacts"
-            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[4px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[4px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-fg)] transition-all duration-200 hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
           >
             Направить ТЗ
           </Link>
@@ -255,12 +255,12 @@ export function Header() {
             onClick={toggleTheme}
             aria-label={themeSwitchLabel}
             title={themeTooltip}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-all duration-200 hover:bg-[var(--bg-elevated)] active:scale-95"
           >
             {theme === 'dark' ? (
-              <Sun aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+              <Sun key="sun-m" aria-hidden="true" className="kontur-icon-pop h-4 w-4 text-[var(--accent-primary)]" />
             ) : (
-              <Moon aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+              <Moon key="moon-m" aria-hidden="true" className="kontur-icon-pop h-4 w-4 text-[var(--accent-primary)]" />
             )}
           </button>
 

@@ -78,7 +78,7 @@ export function TwinHudTopBar({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setViewMode(item.id)}
-                  className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-[3px] px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-[3px] px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     isSelected
                       ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--accent-primary)]/50'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -142,21 +142,23 @@ export function TwinHudBottomDock({ mode }: TwinHudBottomDockProps) {
   return (
     <div
       data-testid="twin-hud"
+      style={{ touchAction: 'pan-y' }}
       className="relative z-20 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 sm:p-3 md:pointer-events-none md:absolute md:inset-x-0 md:bottom-0 md:border-t-0 md:bg-transparent md:p-4 lg:p-5"
     >
       {/* BOTTOM DOCK: Placed below the 3D model on mobile (< md) so it never covers the building; floats over bottom on md+ */}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between lg:gap-2">
         {/* Layer selector dock */}
         <div
           role="group"
           aria-label="Инженерные слои здания"
+          style={{ touchAction: 'pan-x pan-y' }}
           className="hud-glass pointer-events-auto flex max-w-full flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-1.5 overflow-x-auto rounded-[4px] p-1 sm:p-1.5"
         >
           <button
             type="button"
             aria-pressed={activeSystem === null}
             onClick={resetView}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.97] cursor-pointer ${
               activeSystem === null
                 ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]'
                 : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/70 hover:text-[var(--text-primary)]'
@@ -174,7 +176,7 @@ export function TwinHudBottomDock({ mode }: TwinHudBottomDockProps) {
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setActiveSystem(sys.slug)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                     : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]/70 hover:text-[var(--text-primary)]'
@@ -202,96 +204,102 @@ export function TwinHudBottomDock({ mode }: TwinHudBottomDockProps) {
           })}
         </div>
 
-        {/* Telemetry Readout Panel: sits cleanly below 3D stage on mobile (< md), floats bottom-right on md+ */}
+        {/* Telemetry Readout Panel: smoothly expands/collapses via CSS grid accordion below 3D stage on mobile (< md), floats bottom-right on md+ */}
         <div
-          data-testid="twin-telemetry-panel"
-          className={`hud-glass pointer-events-auto w-full rounded-[4px] p-3 md:max-w-sm lg:w-80 shrink-0 ${
-            activeSystemDef ? 'block' : 'hidden lg:block'
+          data-open={activeSystemDef ? 'true' : 'false'}
+          className={`kontur-accordion w-full md:max-w-sm lg:w-80 shrink-0 ${
+            activeSystemDef ? 'mt-2 lg:mt-0' : 'mt-0 lg:!grid-rows-[1fr] lg:!opacity-100'
           }`}
-          style={
-            activeSystemDef
-              ? { borderColor: `${activeSystemDef.color}70` }
-              : undefined
-          }
         >
-          {activeSystemDef ? (
-            <div className="space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: activeSystemDef.color }}
-                      aria-hidden="true"
+          <div className="kontur-accordion-inner">
+            <div
+              data-testid="twin-telemetry-panel"
+              style={{
+                touchAction: 'pan-y',
+                ...(activeSystemDef ? { borderColor: `${activeSystemDef.color}70` } : {}),
+              }}
+              className="hud-glass pointer-events-auto w-full rounded-[4px] p-3 transition-[border-color] duration-300"
+            >
+              {activeSystemDef ? (
+                <div key={activeSystemDef.slug} className="kontur-panel-fade space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: activeSystemDef.color }}
+                          aria-hidden="true"
+                        />
+                        <span>{activeSystemDef.code}</span>
+                      </div>
+                      <p className="mt-0.5 text-xs sm:text-sm font-semibold leading-snug text-[var(--text-primary)]">
+                        {activeSystemDef.name}
+                      </p>
+                      <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                        {activeSystemDef.levelLabel}
+                      </p>
+                    </div>
+                    <TwinSystemIcon
+                      name={activeSystemDef.iconName}
+                      color={activeSystemDef.color}
+                      className="h-4 w-4 shrink-0 mt-0.5"
                     />
-                    <span>{activeSystemDef.code}</span>
                   </div>
-                  <p className="mt-0.5 text-xs sm:text-sm font-semibold leading-snug text-[var(--text-primary)]">
-                    {activeSystemDef.name}
-                  </p>
-                  <p className="font-mono text-[10px] text-[var(--text-muted)]">
-                    {activeSystemDef.levelLabel}
-                  </p>
+
+                  <div className="grid grid-cols-1 gap-1.5 border-t border-[var(--border-subtle)] pt-2">
+                    {activeSystemDef.poiTelemetry.map((poi) => (
+                      <div
+                        key={poi.id}
+                        className="flex items-center justify-between gap-2 text-[11px]"
+                      >
+                        <span className="truncate text-[var(--text-muted)]">{poi.label}</span>
+                        <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                          {poi.metric}{' '}
+                          <span className="font-normal text-[var(--text-muted)]">{poi.unit}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {mode === 'hero' && (
+                    <div className="border-t border-[var(--border-subtle)] pt-2">
+                      <Link
+                        to={`/systems/${activeSystemDef.slug}`}
+                        className="inline-flex items-center gap-1 text-xs font-medium transition-colors hover:underline"
+                        style={{
+                          color: getReadableSystemColor(
+                            activeSystemDef.slug,
+                            theme,
+                            activeSystemDef.color,
+                          ),
+                        }}
+                      >
+                        <span>Подробнее о системе</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
-                <TwinSystemIcon
-                  name={activeSystemDef.iconName}
-                  color={activeSystemDef.color}
-                  className="h-4 w-4 shrink-0 mt-0.5"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 border-t border-[var(--border-subtle)] pt-2">
-                {activeSystemDef.poiTelemetry.map((poi) => (
-                  <div
-                    key={poi.id}
-                    className="flex items-center justify-between gap-2 text-[11px]"
-                  >
-                    <span className="truncate text-[var(--text-muted)]">{poi.label}</span>
-                    <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)] whitespace-nowrap">
-                      {poi.metric}{' '}
-                      <span className="font-normal text-[var(--text-muted)]">{poi.unit}</span>
-                    </span>
+              ) : (
+                <div key="overview" className="kontur-panel-fade flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                      КОНТУР МОНИТОРИНГА
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-[var(--text-primary)]">
+                      Выберите инженерный слой для изоляции и телеметрии
+                    </p>
                   </div>
-                ))}
-              </div>
-
-              {mode === 'hero' && (
-                <div className="border-t border-[var(--border-subtle)] pt-2">
-                  <Link
-                    to={`/systems/${activeSystemDef.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium transition-colors hover:underline"
-                    style={{
-                      color: getReadableSystemColor(
-                        activeSystemDef.slug,
-                        theme,
-                        activeSystemDef.color,
-                      ),
-                    }}
-                  >
-                    <span>Подробнее о системе</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                  <div className="text-right font-mono tabular-nums shrink-0">
+                    <p className="text-sm font-semibold text-[#10B981]">
+                      {visibleSystems.length} / {visibleSystems.length}
+                    </p>
+                    <p className="text-[10px] text-[var(--text-muted)]">систем</p>
+                  </div>
                 </div>
               )}
             </div>
-          ) : (
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  КОНТУР МОНИТОРИНГА
-                </p>
-                <p className="mt-0.5 text-xs font-medium text-[var(--text-primary)]">
-                  Выберите инженерный слой для изоляции и телеметрии
-                </p>
-              </div>
-              <div className="text-right font-mono tabular-nums shrink-0">
-                <p className="text-sm font-semibold text-[#10B981]">
-                  {visibleSystems.length} / {visibleSystems.length}
-                </p>
-                <p className="text-[10px] text-[var(--text-muted)]">систем</p>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

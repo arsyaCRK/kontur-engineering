@@ -37,14 +37,23 @@ function applyThemeToDocument(theme: ThemeMode): void {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   document.documentElement.style.backgroundColor = color;
+  if (document.body) {
+    document.body.style.backgroundColor = color;
+  }
 
-  // Replace meta[name="theme-color"] node so iOS Safari and Android Chrome repaint the status bar immediately
-  const existingThemeMetas = document.querySelectorAll('meta[name="theme-color"]');
-  existingThemeMetas.forEach((node) => node.remove());
-  const nextMeta = document.createElement('meta');
-  nextMeta.name = 'theme-color';
-  nextMeta.content = color;
-  document.head.appendChild(nextMeta);
+  // Update meta[name="theme-color"] in-place and re-insert so iOS Safari / Android Chrome repaint status bar immediately
+  const existingThemeMetas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (existingThemeMetas.length === 1) {
+    existingThemeMetas[0].setAttribute('content', color);
+    // Re-appending the same node nudges iOS Safari to re-sample theme-color without dropping KVO listeners
+    document.head.appendChild(existingThemeMetas[0]);
+  } else {
+    existingThemeMetas.forEach((node) => node.remove());
+    const nextMeta = document.createElement('meta');
+    nextMeta.name = 'theme-color';
+    nextMeta.content = color;
+    document.head.appendChild(nextMeta);
+  }
 
   let appleStatus = document.querySelector<HTMLMetaElement>(
     'meta[name="apple-mobile-web-app-status-bar-style"]'

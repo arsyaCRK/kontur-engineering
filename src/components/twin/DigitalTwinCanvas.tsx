@@ -13,7 +13,41 @@ export interface DigitalTwinCanvasProps {
   isInteractive: boolean;
   reducedMotion?: boolean;
   onContextLost: () => void;
+  onReady?: () => void;
   poiOverlayRef?: RefObject<PoiOverlayHandle | null>;
+}
+
+/**
+ * Waits for the first two rendered WebGL frames (ensuring GPU shaders & ContactShadows bake
+ * are complete) before signalling DigitalTwinViewport to crossfade from 2D blueprint to 3D.
+ */
+function SceneReadySignal({ onReady }: { onReady?: () => void }) {
+  const framesRef = useRef(0);
+  const firedRef = useRef(false);
+  const onReadyRef = useRef(onReady);
+  const { invalidate } = useThree();
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
+
+  useEffect(() => {
+    // Ensure at least two frames render even when frameloop="demand" (reduced motion)
+    invalidate();
+  }, [invalidate]);
+
+  useFrame((state) => {
+    if (firedRef.current) return;
+    framesRef.current += 1;
+    if (framesRef.current >= 2) {
+      firedRef.current = true;
+      onReadyRef.current?.();
+    } else {
+      state.invalidate();
+    }
+  });
+
+  return null;
 }
 
 function colorDistSq(a: THREE.Color, b: THREE.Color): number {
@@ -176,6 +210,7 @@ export default function DigitalTwinCanvas({
   isInteractive,
   reducedMotion = false,
   onContextLost,
+  onReady,
   poiOverlayRef,
 }: DigitalTwinCanvasProps) {
   const theme = useSafeTheme();
@@ -210,7 +245,7 @@ export default function DigitalTwinCanvas({
       dpr={[1, 2]}
       shadows
       frameloop={frameloop}
-      camera={{ position: [13.6, 10.6, 13.8], fov: 36, near: 0.1, far: 100 }}
+      camera={{ position: [16.2, 12.8, 16.4], fov: 36, near: 0.1, far: 100 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       style={{
         pointerEvents: isInteractive ? 'auto' : 'none',
@@ -225,6 +260,7 @@ export default function DigitalTwinCanvas({
       <BuildingModel theme={theme} />
       <CameraRig interactive={isInteractive} />
       <PoiProjector overlayHandleRef={resolvedOverlayRef} />
+      <SceneReadySignal onReady={onReady} />
     </Canvas>
   );
 }

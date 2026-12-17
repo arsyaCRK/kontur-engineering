@@ -113,10 +113,24 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
         }}
       />
 
+      {/* Subtle architectural scan-beam sweep while 3D WebGL scene initializes */}
+      {reason === 'loading' && (
+        <div
+          aria-hidden="true"
+          className="kontur-scan-beam pointer-events-none absolute inset-x-0 top-0 z-10 h-28"
+          style={{
+            background:
+              'linear-gradient(180deg, transparent 0%, var(--accent-soft) 50%, transparent 100%)',
+          }}
+        />
+      )}
+
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-3">
         <div className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-2.5 py-1 font-mono text-[11px] text-[var(--text-muted)]">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]"
+            className={`h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] ${
+              reason === 'loading' ? 'animate-pulse' : ''
+            }`}
             aria-hidden="true"
           />
           <span>{reasonLabel}</span>

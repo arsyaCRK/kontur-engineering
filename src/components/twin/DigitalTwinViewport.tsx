@@ -75,6 +75,8 @@ export function DigitalTwinViewport({
   const [hasEverBeenActive, setHasEverBeenActive] = useState<boolean>(mode !== 'paused');
   const [hasContextLost, setHasContextLost] = useState<boolean>(false);
   const [hasRenderError, setHasRenderError] = useState<boolean>(false);
+  const [is3DReady, setIs3DReady] = useState<boolean>(false);
+  const [keep2DOverlay, setKeep2DOverlay] = useState<boolean>(true);
   const [isInViewport, setIsInViewport] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => prefersReducedMotion());
   const [isNarrowViewport, setIsNarrowViewport] = useState<boolean>(() => getIsNarrowViewport());
@@ -154,11 +156,32 @@ export function DigitalTwinViewport({
 
   const handleContextLost = useCallback(() => {
     setHasContextLost(true);
+    setIs3DReady(false);
+    setKeep2DOverlay(true);
   }, []);
 
   const handleRenderError = useCallback(() => {
     setHasRenderError(true);
+    setIs3DReady(false);
+    setKeep2DOverlay(true);
   }, []);
+
+  const handle3DReady = useCallback(() => {
+    setIs3DReady(true);
+  }, []);
+
+  // Unmount the 2D loading blueprint layer once the smooth crossfade/morph into 3D finishes
+  useEffect(() => {
+    if (!is3DReady) return;
+    if (reducedMotion) {
+      setKeep2DOverlay(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setKeep2DOverlay(false);
+    }, 780);
+    return () => window.clearTimeout(timer);
+  }, [is3DReady, reducedMotion]);
 
   const handleToggleTouchOrbit = useCallback(() => {
     setTouchOrbitEnabled((prev) => !prev);
@@ -187,16 +210,17 @@ export function DigitalTwinViewport({
       data-testid="digital-twin-viewport"
       data-mode={mode}
       data-frameloop={frameloopMode}
+      data-3d-ready={shouldMountCanvas ? String(is3DReady) : 'fallback'}
       aria-label="Интерактивная 3D-модель инженерных систем здания"
       aria-hidden={mode === 'paused' ? 'true' : undefined}
-      style={{
-        touchAction: isNarrowViewport && touchOrbitEnabled ? 'none' : 'pan-y',
-      }}
       className={`relative w-full overflow-hidden bg-[var(--bg-canvas)] transition-[height,max-height,min-height,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${modeLayoutClass}`}
     >
-      {/* Dedicated 3D Stage Box: full height on md+, fixed tall stage on mobile (< md) so bottom telemetry panel sits underneath without covering the building */}
+      {/* Dedicated 3D Stage Box: touchAction='none' applies ONLY to the 3D stage box when orbit is enabled — never blocking vertical scroll on the telemetry card below */}
       <div
         data-testid="twin-stage-box"
+        style={{
+          touchAction: isNarrowViewport && touchOrbitEnabled ? 'none' : 'pan-y',
+        }}
         className={
           mode === 'paused'
             ? 'relative h-0 w-full overflow-hidden'
@@ -205,32 +229,62 @@ export function DigitalTwinViewport({
       >
         {/* 3D WebGL2 Canvas (lazy-loaded on first active entry, persisted across route transitions) */}
         {shouldMountCanvas ? (
-          <div
-            data-testid="twin-canvas-host"
-            className={`h-full w-full ${isCanvasInteractive ? 'pointer-events-auto' : 'pointer-events-none'}`}
-          >
-            <TwinCanvasErrorBoundary
-              onError={handleRenderError}
-              fallback={<SchematicFallback reason="error" />}
+          <>
+            <div
+              data-testid="twin-canvas-host"
+              className={`kontur-3d-reveal h-full w-full ${
+                isCanvasInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+              } ${
+                is3DReady
+                  ? 'opacity-100 scale-100 blur-0'
+                  : 'opacity-0 scale-[0.965] blur-[3px]'
+              }`}
             >
-              <Suspense fallback={<SchematicFallback reason="loading" />}>
-                <LazyDigitalTwinCanvas
-                  isPaused={isPaused}
-                  isInteractive={isCanvasInteractive}
-                  reducedMotion={reducedMotion}
-                  onContextLost={handleContextLost}
-                  poiOverlayRef={poiOverlayRef}
-                />
-              </Suspense>
-            </TwinCanvasErrorBoundary>
-          </div>
+              <TwinCanvasErrorBoundary
+                onError={handleRenderError}
+                fallback={<SchematicFallback reason="error" />}
+              >
+                <Suspense fallback={null}>
+                  <LazyDigitalTwinCanvas
+                    isPaused={isPaused}
+                    isInteractive={isCanvasInteractive}
+                    reducedMotion={reducedMotion}
+                    onContextLost={handleContextLost}
+                    onReady={handle3DReady}
+                    poiOverlayRef={poiOverlayRef}
+                  />
+                </Suspense>
+              </TwinCanvasErrorBoundary>
+            </div>
+
+            {/* 2D Blueprint Overlay that smoothly crossfades & morphs out once 3D renders its first frames */}
+            {keep2DOverlay && (
+              <div
+                data-testid="twin-2d-transition-layer"
+                aria-hidden={is3DReady ? 'true' : undefined}
+                className={`kontur-2d-morph absolute inset-0 z-10 ${
+                  is3DReady
+                    ? 'pointer-events-none opacity-0 scale-[1.045] blur-[6px]'
+                    : 'opacity-100 scale-100 blur-0'
+                }`}
+              >
+                <SchematicFallback reason="loading" />
+              </div>
+            )}
+          </>
         ) : (
           hasEverBeenActive && <SchematicFallback reason={fallbackReason} />
         )}
 
-        {/* Zero-Overlap Screen-Space POI Overlay with SVG Leader Lines (3D mode only) */}
+        {/* Zero-Overlap Screen-Space POI Overlay with SVG Leader Lines (fades in smoothly after 3D is ready) */}
         {shouldMountCanvas && mode !== 'paused' && (
-          <PoiOverlay overlayHandleRef={poiOverlayRef} />
+          <div
+            className={`pointer-events-none absolute inset-0 transition-opacity duration-500 delay-150 ${
+              is3DReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <PoiOverlay overlayHandleRef={poiOverlayRef} />
+          </div>
         )}
 
         {/* Top Bar HUD (view modes + orbit toggle) */}

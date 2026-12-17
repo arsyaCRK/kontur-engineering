@@ -378,8 +378,10 @@ describe('DigitalTwinViewport', () => {
 
     renderViewport(<DigitalTwinViewport mode="hero" />);
 
-    const viewport = screen.getByTestId('digital-twin-viewport');
-    expect(viewport.style.touchAction).toBe('pan-y');
+    const stageBox = screen.getByTestId('twin-stage-box');
+    const telemetryDock = screen.getByTestId('twin-hud');
+    expect(stageBox.style.touchAction).toBe('pan-y');
+    expect(telemetryDock.style.touchAction).toBe('pan-y');
 
     await waitFor(() => {
       expect(screen.getByTestId('mock-webgl-canvas')).toBeInTheDocument();
@@ -392,7 +394,39 @@ describe('DigitalTwinViewport', () => {
     await user.click(orbitToggle);
     expect(orbitToggle).toHaveAttribute('aria-pressed', 'true');
     expect(orbitToggle).toHaveAttribute('aria-label', 'Зафиксировать 3D для прокрутки');
-    expect(viewport.style.touchAction).toBe('none');
+    expect(stageBox.style.touchAction).toBe('none');
+    // Telemetry dock below 3D stage ALWAYS keeps pan-y scroll free even while 3D orbit is enabled
+    expect(telemetryDock.style.touchAction).toBe('pan-y');
     expect(latestCanvasProps?.isInteractive).toBe(true);
+  });
+
+  it('crossfades smoothly from 2D blueprint overlay to 3D canvas once onReady fires', async () => {
+    vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(true);
+
+    renderViewport(<DigitalTwinViewport mode="hero" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-webgl-canvas')).toBeInTheDocument();
+    });
+
+    const viewport = screen.getByTestId('digital-twin-viewport');
+    expect(viewport).toHaveAttribute('data-3d-ready', 'false');
+    const transitionLayer = screen.getByTestId('twin-2d-transition-layer');
+    expect(transitionLayer.className).toContain('opacity-100');
+
+    act(() => {
+      latestCanvasProps?.onReady?.();
+    });
+
+    expect(viewport).toHaveAttribute('data-3d-ready', 'true');
+    expect(screen.getByTestId('twin-2d-transition-layer').className).toContain('opacity-0');
+    expect(screen.getByTestId('twin-canvas-host').className).toContain('opacity-100');
+
+    await waitFor(
+      () => {
+        expect(screen.queryByTestId('twin-2d-transition-layer')).not.toBeInTheDocument();
+      },
+      { timeout: 1500 },
+    );
   });
 });
