@@ -9,7 +9,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Reveal } from '../components/ui/Motion';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { SystemIcon } from '../components/ui/SystemIcon';
 import type { SystemSlug } from '../config/features';
@@ -37,7 +38,7 @@ const COMPARISON_ROWS = [
   {
     criterion: 'Диспетчеризация и реакция',
     fragmented: 'Разные телефоны аварийных служб, нет общей картины телеметрии здания.',
-    unified: 'Единая диспетчерская 24/7, реакция менее 15 минут и общий мониторинг BMS.',
+    unified: 'Единая диспетчерская по договору с SLA, реакция менее 15 минут и мониторинг BMS.',
   },
   {
     criterion: 'Документооборот и отчётность',
@@ -66,13 +67,15 @@ export function ComprehensivePage() {
     [buildingType, areaTier, selectedSystems]
   );
 
+  const planKey = `${buildingType}-${areaTier}-${selectedSystems.slice().sort().join(',')}`;
+
   function toggleSystem(slug: SystemSlug) {
     setSelectedSystems((prev) =>
       prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug]
     );
   }
 
-  function handleTransferToAudit() {
+  function handleTransferToRequest() {
     if (!plan.valid) {
       return;
     }
@@ -86,68 +89,74 @@ export function ComprehensivePage() {
   }
 
   return (
-    <div className="bg-[#0A0D12]">
+    <div className="bg-[var(--bg-canvas)]">
       {/* Header & Comparison */}
-      <section className="border-b border-[#263040] py-12 sm:py-16">
+      <section className="border-b border-[var(--border-subtle)] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             as="h1"
             eyebrow="Единый договор эксплуатации"
             title="Комплексное ТО инженерных систем здания"
-            subtitle="Объединяем обслуживание силовых, механических, автоматизированных и слаботочных систем в одном регламенте с прозрачным SLA и единой точкой ответственности."
+            subtitle="Объединяем обслуживание силовых, механических, автоматизированных, слаботочных и кабельных систем (включая СКС) в одном регламенте с прозрачным SLA и единой точкой ответственности."
           />
 
-          <div className="mt-10 overflow-hidden rounded-[6px] border border-[#263040] bg-[#11161E]">
-            <div className="hidden grid-cols-12 border-b border-[#263040] bg-[#0A0D12]/80 px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8] lg:grid">
-              <div className="col-span-3">Критерий</div>
-              <div className="col-span-4">Разрозненные подрядчики</div>
-              <div className="col-span-5 text-[#22D3EE]">Единый инженерный контракт</div>
-            </div>
-            <div className="divide-y divide-[#263040]">
-              {COMPARISON_ROWS.map((row) => (
-                <div
-                  key={row.criterion}
-                  className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12 lg:items-start"
-                >
-                  <div className="font-semibold text-sm text-[#F1F5F9] lg:col-span-3">
-                    {row.criterion}
-                  </div>
-                  <div className="flex items-start gap-2.5 text-sm text-[#94A3B8] lg:col-span-4">
-                    <XCircle
-                      aria-hidden="true"
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]"
-                    />
-                    <span>{row.fragmented}</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 text-sm text-[#F1F5F9] lg:col-span-5">
-                    <CheckCircle2
-                      aria-hidden="true"
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]"
-                    />
-                    <span>{row.unified}</span>
-                  </div>
+          <Reveal delayMs={60}>
+            <div className="mt-10 overflow-hidden rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <div className="hidden grid-cols-12 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)] lg:grid">
+                <div className="col-span-3">Критерий</div>
+                <div className="col-span-4">Разрозненные подрядчики</div>
+                <div className="col-span-5 text-[var(--accent-primary)]">
+                  Единый инженерный контракт
                 </div>
-              ))}
+              </div>
+              <div className="divide-y divide-[var(--border-subtle)]">
+                {COMPARISON_ROWS.map((row) => (
+                  <div
+                    key={row.criterion}
+                    className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12 lg:items-start"
+                  >
+                    <div className="text-sm font-semibold text-[var(--text-primary)] lg:col-span-3">
+                      {row.criterion}
+                    </div>
+                    <div className="flex items-start gap-2.5 text-sm text-[var(--text-muted)] lg:col-span-4">
+                      <XCircle
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                      />
+                      <span>{row.fragmented}</span>
+                    </div>
+                    <div className="flex items-start gap-2.5 text-sm text-[var(--text-primary)] lg:col-span-5">
+                      <CheckCircle2
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-ok)]"
+                      />
+                      <span>{row.unified}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* Interactive Maintenance Scope Configurator */}
       <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Конфигуратор объёма ТО"
-            title="Расчёт состава бригады и регламента ППР"
-            subtitle="Укажите тип объекта, площадь и обслуживаемые контуры, чтобы сформировать предварительный план эксплуатации и передать его в заявку на аудит."
-          />
+          <Reveal>
+            <SectionHeader
+              eyebrow="Конфигуратор объёма ТО"
+              title="Расчёт состава бригады и регламента ППР"
+              subtitle="Укажите тип объекта, площадь и обслуживаемые контуры, чтобы сформировать предварительный план эксплуатации и передать его в запрос КП."
+            />
+          </Reveal>
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
             {/* Controls Column */}
-            <div className="space-y-6 rounded-[6px] border border-[#263040] bg-[#11161E] p-5 sm:p-6 lg:col-span-5">
+            <div className="space-y-6 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-5">
               {/* Building Type */}
               <fieldset>
-                <legend className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F1F5F9]">
+                <legend className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)]">
                   1. Тип объекта
                 </legend>
                 <div className="mt-3 grid grid-cols-1 gap-2">
@@ -161,12 +170,14 @@ export function ComprehensivePage() {
                         onClick={() => setBuildingType(item.value)}
                         className={`rounded-[4px] border p-3 text-left transition-colors ${
                           active
-                            ? 'border-[#22D3EE] bg-[#18202B] text-[#F1F5F9]'
-                            : 'border-[#263040] bg-[#0A0D12] text-[#94A3B8] hover:border-[#3A475C] hover:text-[#F1F5F9]'
+                            ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        <span className="block text-sm font-semibold">{item.label}</span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-[#94A3B8]">
+                        <span className="block text-sm font-semibold text-[var(--text-primary)]">
+                          {item.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-[var(--text-muted)]">
                           {item.description}
                         </span>
                       </button>
@@ -177,7 +188,7 @@ export function ComprehensivePage() {
 
               {/* Area Tier */}
               <fieldset>
-                <legend className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F1F5F9]">
+                <legend className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)]">
                   2. Площадь здания
                 </legend>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -191,8 +202,8 @@ export function ComprehensivePage() {
                         onClick={() => setAreaTier(tier.value)}
                         className={`rounded-[4px] border px-3 py-2.5 font-mono text-xs font-medium tabular-nums transition-colors ${
                           active
-                            ? 'border-[#22D3EE] bg-[#18202B] text-[#F1F5F9]'
-                            : 'border-[#263040] bg-[#0A0D12] text-[#94A3B8] hover:border-[#3A475C] hover:text-[#F1F5F9]'
+                            ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {tier.label}
@@ -205,10 +216,10 @@ export function ComprehensivePage() {
               {/* Systems */}
               <fieldset>
                 <div className="flex items-center justify-between gap-2">
-                  <legend className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F1F5F9]">
+                  <legend className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)]">
                     3. Инженерные системы
                   </legend>
-                  <span className="font-mono text-[11px] tabular-nums text-[#94A3B8]">
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                     {selectedSystems.length} / {visibleSystems.length}
                   </span>
                 </div>
@@ -223,8 +234,8 @@ export function ComprehensivePage() {
                         onClick={() => toggleSystem(sys.slug)}
                         className={`flex w-full items-center justify-between gap-3 rounded-[4px] border px-3.5 py-2.5 text-left text-sm transition-colors ${
                           active
-                            ? 'border-[#22D3EE]/70 bg-[#18202B] text-[#F1F5F9]'
-                            : 'border-[#263040] bg-[#0A0D12] text-[#94A3B8] hover:border-[#3A475C] hover:text-[#F1F5F9]'
+                            ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
@@ -238,9 +249,11 @@ export function ComprehensivePage() {
                             color={sys.color}
                             className="h-4 w-4 shrink-0"
                           />
-                          <span className="truncate font-medium">{sys.shortName}</span>
+                          <span className="truncate font-medium text-[var(--text-primary)]">
+                            {sys.shortName}
+                          </span>
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#94A3B8]">
+                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                           {sys.code}
                         </span>
                       </button>
@@ -251,122 +264,143 @@ export function ComprehensivePage() {
             </div>
 
             {/* Live Result Panel */}
-            <div className="rounded-[6px] border border-[#263040] bg-[#11161E] p-5 sm:p-7 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263040] pb-4">
+            <div className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#22D3EE]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-primary)]">
                     Сводный профиль эксплуатации
                   </p>
-                  <h3 className="mt-1 text-xl font-semibold text-[#F1F5F9]">
+                  <h3 className="mt-1 text-xl font-semibold text-[var(--text-primary)]">
                     Предварительный регламент ППР
                   </h3>
                 </div>
-                <span className="rounded-[4px] border border-[#263040] bg-[#0A0D12] px-2.5 py-1 font-mono text-[11px] text-[#94A3B8]">
-                  БЕЗ СТОИМОСТИ · ПО АУДИТУ
+                <span className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+                  РАСЧЁТ КП ПО ТЗ И РЕГЛАМЕНТАМ
                 </span>
               </div>
 
-              {!plan.valid ? (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="mt-6 flex items-start gap-3 rounded-[4px] border border-[#F59E0B]/40 bg-[#0A0D12] p-5"
-                >
-                  <AlertCircle
-                    aria-hidden="true"
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold text-[#F1F5F9]">
-                      Не выбрана ни одна инженерная система
-                    </p>
-                    <p className="mt-1 text-sm text-[#94A3B8]">{plan.summaryNote}</p>
+              <div key={planKey} className="kontur-panel-fade">
+                {!plan.valid ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mt-6 flex items-start gap-3 rounded-[4px] border border-[var(--status-warn)]/40 bg-[var(--bg-canvas)] p-5"
+                  >
+                    <AlertCircle
+                      aria-hidden="true"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-warn)]"
+                    />
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        Не выбрана ни одна инженерная система
+                      </p>
+                      <p className="mt-1 text-sm text-[var(--text-muted)]">
+                        {plan.summaryNote}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <>
-                  <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-[4px] border border-[#263040] bg-[#0A0D12] p-4">
-                      <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#94A3B8]">
-                        <Users aria-hidden="true" className="h-3.5 w-3.5 text-[#22D3EE]" />
-                        <span>Рекомендуемая бригада</span>
-                      </dt>
-                      <dd className="mt-2 text-sm font-semibold text-[#F1F5F9]">
-                        {plan.teamSizeLabel}
-                      </dd>
-                    </div>
-                    <div className="rounded-[4px] border border-[#263040] bg-[#0A0D12] p-4">
-                      <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#94A3B8]">
-                        <Clock aria-hidden="true" className="h-3.5 w-3.5 text-[#22D3EE]" />
-                        <span>Периодичность визитов</span>
-                      </dt>
-                      <dd className="mt-2 text-sm font-semibold text-[#F1F5F9]">
-                        {plan.visitFrequency}
-                      </dd>
-                    </div>
-                    <div className="rounded-[4px] border border-[#263040] bg-[#0A0D12] p-4">
-                      <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#94A3B8]">
-                        <ShieldCheck
-                          aria-hidden="true"
-                          className="h-3.5 w-3.5 text-[#10B981]"
-                        />
-                        <span>Целевой SLA</span>
-                      </dt>
-                      <dd className="mt-2 text-sm font-semibold text-[#F1F5F9]">
-                        {plan.responseSla}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-6 space-y-4">
-                    <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#94A3B8]">
-                      <ClipboardList aria-hidden="true" className="h-4 w-4 text-[#22D3EE]" />
-                      <span>Сводный перечень регламентных работ</span>
-                    </div>
-
-                    {plan.pprChecklist.map((group) => (
-                      <div
-                        key={group.period}
-                        className="rounded-[4px] border border-[#263040] bg-[#0A0D12]/70 p-4"
-                      >
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#F1F5F9]">
-                          {group.title}
-                        </h4>
-                        <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#CBD5E1]">
-                          {group.items.map((item) => (
-                            <li key={item} className="flex items-start gap-2">
-                              <span
-                                aria-hidden="true"
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[#22D3EE]"
-                              />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                ) : (
+                  <>
+                    <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+                        <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                          <Users
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 text-[var(--accent-primary)]"
+                          />
+                          <span>Рекомендуемая бригада</span>
+                        </dt>
+                        <dd className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                          {plan.teamSizeLabel}
+                        </dd>
                       </div>
-                    ))}
-                  </div>
-                </>
-              )}
+                      <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+                        <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                          <Clock
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 text-[var(--accent-primary)]"
+                          />
+                          <span>Периодичность визитов</span>
+                        </dt>
+                        <dd className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                          {plan.visitFrequency}
+                        </dd>
+                      </div>
+                      <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+                        <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                          <ShieldCheck
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 text-[var(--status-ok)]"
+                          />
+                          <span>Целевой SLA</span>
+                        </dt>
+                        <dd className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                          {plan.responseSla}
+                        </dd>
+                      </div>
+                    </dl>
 
-              <p className="mt-6 rounded-[4px] border border-[#263040] bg-[#0A0D12]/60 p-3.5 text-xs leading-relaxed text-[#94A3B8]">
-                Ориентировочный состав регламента ППР. Точный расчёт формируется после
-                выездного инженерного аудита.
+                    <div className="mt-6 space-y-4">
+                      <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                        <ClipboardList
+                          aria-hidden="true"
+                          className="h-4 w-4 text-[var(--accent-primary)]"
+                        />
+                        <span>Сводный перечень регламентных работ</span>
+                      </div>
+
+                      {plan.pprChecklist.map((group) => (
+                        <div
+                          key={group.period}
+                          className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
+                        >
+                          <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[var(--text-primary)]">
+                            {group.title}
+                          </h4>
+                          <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[var(--text-primary)]">
+                            {group.items.map((item) => (
+                              <li key={item} className="flex items-start gap-2">
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[var(--accent-primary)]"
+                                />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <p className="mt-6 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                Ориентировочный состав регламента ППР. Точный расчёт КП выполняется по
+                предоставленному ТЗ и регламентам оборудования. Параметры круглосуточной
+                поддержки описаны в разделе{' '}
+                <Link
+                  to="/sla-24-7"
+                  className="font-medium text-[var(--accent-primary)] underline underline-offset-2"
+                >
+                  SLA и диспетчеризация
+                </Link>
+                .
               </p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   disabled={!plan.valid}
-                  onClick={handleTransferToAudit}
-                  className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#22D3EE] px-5 py-3 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-[#67E8F9] disabled:cursor-not-allowed disabled:opacity-40"
+                  onClick={handleTransferToRequest}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] bg-[var(--accent-primary)] px-5 py-3 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <span>Передать состав в заявку на аудит</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  <span>Передать состав в запрос КП</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                 </button>
                 {!plan.valid ? (
-                  <span className="text-xs text-[#94A3B8]">
-                    Выберите хотя бы одну систему слева для отправки состава.
+                  <span className="text-xs text-[var(--text-muted)]">
+                    Выберите хотя бы одну систему слева для передачи состава.
                   </span>
                 ) : null}
               </div>

@@ -8,6 +8,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Reveal } from '../components/ui/Motion';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { SITE_CONFIG } from '../config/site';
 
@@ -29,16 +30,18 @@ const METHODOLOGY_PILLARS = [
   {
     code: 'OPS-03',
     icon: Radio,
-    title: 'Круглосуточная диспетчерская 24/7',
+    title: 'Диспетчеризация по условиям SLA',
     description:
-      'Собственный диспетчерский центр принимает сигналы BMS и обращения заказчиков круглосуточно с целевым временем реакции менее 15 минут.',
+      'Собственный диспетчерский центр принимает сигналы BMS и аварийные заявки объектов на договоре ТО с SLA с целевым временем реакции менее 15 минут.',
+    linkTo: '/sla-24-7',
+    linkLabel: 'Подробнее об условиях SLA',
   },
   {
     code: 'OPS-04',
     icon: Wrench,
     title: 'Выездные бригады и подменный ЗИП',
     description:
-      'Мобильные экипажи укомплектованы тепловизорами, анализаторами качества сети, манометрическими коллекторами и оперативным запасом ЗИП.',
+      'Мобильные экипажи укомплектованы тепловизорами, анализаторами качества сети и СКС, манометрическими коллекторами и оперативным запасом ЗИП.',
   },
 ] as const;
 
@@ -71,30 +74,30 @@ const SAFETY_STANDARDS = [
 
 export function AboutPage() {
   return (
-    <div className="bg-[#0A0D12]">
+    <div className="bg-[var(--bg-canvas)]">
       {/* Hero */}
-      <section className="border-b border-[#263040] py-12 sm:py-16">
+      <section className="border-b border-[var(--border-subtle)] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             as="h1"
             eyebrow={`${SITE_CONFIG.brandName} · Методология`}
             title="Инженерный подход к эксплуатации"
-            subtitle="Строим техническое обслуживание коммерческих и промышленных зданий на регламентах ППР, измеримых SLA и круглосуточной инженерной ответственности."
+            subtitle="Строим техническое обслуживание коммерческих, серверных и промышленных зданий на регламентах ППР, измеримых SLA и прозрачной инженерной ответственности."
           />
 
           <dl className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SITE_CONFIG.slaMetrics.map((metric) => (
               <div
                 key={metric.label}
-                className="rounded-[6px] border border-[#263040] bg-[#11161E] p-5"
+                className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
               >
-                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8]">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   {metric.label}
                 </dt>
-                <dd className="mt-2 flex items-baseline gap-1.5 font-mono text-2xl font-semibold tabular-nums text-[#F1F5F9]">
+                <dd className="mt-2 flex items-baseline gap-1.5 font-mono text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
                   <span>{metric.value}</span>
                   {metric.unit ? (
-                    <span className="text-sm font-normal text-[#22D3EE]">
+                    <span className="text-sm font-normal text-[var(--accent-primary)]">
                       {metric.unit}
                     </span>
                   ) : null}
@@ -106,34 +109,50 @@ export function AboutPage() {
       </section>
 
       {/* Methodology Pillars */}
-      <section className="border-b border-[#263040] py-14 sm:py-16">
+      <section className="border-b border-[var(--border-subtle)] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Операционная архитектура"
-            title="Принципы организации технического обслуживания"
-          />
+          <Reveal>
+            <SectionHeader
+              eyebrow="Операционная архитектура"
+              title="Принципы организации технического обслуживания"
+            />
+          </Reveal>
 
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {METHODOLOGY_PILLARS.map((pillar) => {
+            {METHODOLOGY_PILLARS.map((pillar, idx) => {
               const Icon = pillar.icon;
               return (
-                <div
-                  key={pillar.code}
-                  className="rounded-[6px] border border-[#263040] bg-[#11161E] p-6"
-                >
-                  <div className="flex items-center justify-between border-b border-[#263040] pb-4">
-                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#263040] bg-[#0A0D12] text-[#22D3EE]">
-                      <Icon aria-hidden="true" className="h-4 w-4" />
+                <Reveal key={pillar.code} delayMs={idx * 60}>
+                  <div className="kontur-card-hover flex h-full flex-col justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+                    <div>
+                      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+                        <div className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--accent-primary)]">
+                          <Icon aria-hidden="true" className="h-4 w-4" />
+                        </div>
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
+                          {pillar.code}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                        {pillar.description}
+                      </p>
                     </div>
-                    <span className="font-mono text-xs text-[#94A3B8]">{pillar.code}</span>
+                    {'linkTo' in pillar ? (
+                      <div className="mt-4 pt-2">
+                        <Link
+                          to={pillar.linkTo}
+                          className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                        >
+                          <span>{pillar.linkLabel}</span>
+                          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    ) : null}
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-[#F1F5F9]">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
-                    {pillar.description}
-                  </p>
-                </div>
+                </Reveal>
               );
             })}
           </div>
@@ -141,77 +160,85 @@ export function AboutPage() {
       </section>
 
       {/* Safety & Qualifications */}
-      <section className="border-b border-[#263040] bg-[#11161E]/40 py-14 sm:py-16">
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/40 py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeader
-              eyebrow="Допуски и охрана труда"
-              title="Квалификация инженерного персонала"
-              subtitle="Подтверждённые допуски к работам повышенной опасности и строгий контроль соблюдения правил промышленной безопасности на объекте заказчика."
-            />
-            <span className="inline-flex items-center gap-2 rounded-[4px] border border-[#263040] bg-[#11161E] px-3 py-1.5 font-mono text-xs text-[#10B981]">
-              <HardHat aria-hidden="true" className="h-4 w-4" />
-              <span>100% АТТЕСТОВАННЫЕ БРИГАДЫ</span>
-            </span>
-          </div>
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeader
+                eyebrow="Допуски и охрана труда"
+                title="Квалификация инженерного персонала"
+                subtitle="Подтверждённые допуски к работам повышенной опасности и строгий контроль соблюдения правил промышленной безопасности на объекте заказчика."
+              />
+              <span className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--status-ok)]">
+                <HardHat aria-hidden="true" className="h-4 w-4" />
+                <span>100% АТТЕСТОВАННЫЕ БРИГАДЫ</span>
+              </span>
+            </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {SAFETY_STANDARDS.map((item) => (
-              <div
-                key={item.code}
-                className="flex items-start gap-3.5 rounded-[6px] border border-[#263040] bg-[#11161E] p-5"
-              >
-                <ShieldCheck
-                  aria-hidden="true"
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]"
-                />
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-semibold text-[#F1F5F9]">{item.title}</h3>
-                    <span className="font-mono text-[11px] text-[#94A3B8]">{item.code}</span>
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {SAFETY_STANDARDS.map((item) => (
+                <div
+                  key={item.code}
+                  className="flex items-start gap-3.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+                >
+                  <ShieldCheck
+                    aria-hidden="true"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-ok)]"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                        {item.title}
+                      </h3>
+                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                        {item.code}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                      {item.detail}
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#94A3B8]">
-                    {item.detail}
-                  </p>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* CTA */}
       <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 rounded-[6px] border border-[#263040] bg-[#11161E] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-2">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#22D3EE]">
-                Следующий шаг
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#F1F5F9]">
-                Назначьте выездной аудит вашего объекта
-              </h2>
-              <p className="max-w-2xl text-sm text-[#94A3B8]">
-                Подготовим дефектную ведомость и план планово-предупредительных работ по всем
-                инженерным контурам здания.
-              </p>
+          <Reveal>
+            <div className="flex flex-col gap-6 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-primary)]">
+                  Следующий шаг
+                </p>
+                <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  Направьте ТЗ на расчёт коммерческого предложения
+                </h2>
+                <p className="max-w-2xl text-sm text-[var(--text-muted)]">
+                  Подготовим КП, график планово-предупредительных работ и условия SLA по всем
+                  инженерным контурам здания.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to="/comprehensive"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]"
+                >
+                  <span>Конфигуратор ТО</span>
+                </Link>
+                <Link
+                  to="/contacts"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] bg-[var(--accent-primary)] px-5 py-3 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+                >
+                  <span>Направить ТЗ</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/comprehensive"
-                className="inline-flex items-center gap-2 rounded-[4px] border border-[#263040] bg-[#18202B] px-4 py-3 text-sm font-medium text-[#F1F5F9] transition-colors hover:border-[#22D3EE]/60"
-              >
-                <span>Конфигуратор ТО</span>
-              </Link>
-              <Link
-                to="/contacts"
-                className="inline-flex items-center gap-2 rounded-[4px] bg-[#22D3EE] px-5 py-3 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-[#67E8F9]"
-              >
-                <span>Запросить аудит</span>
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>

@@ -1,6 +1,6 @@
-import { Clock, Info, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Clock, Info, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AuditRequestForm } from '../components/ui/AuditRequestForm';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { isSystemEnabled, type SystemSlug } from '../config/features';
@@ -43,10 +43,7 @@ export function ContactsPage() {
       }
     }
 
-    if (
-      !statePrefill &&
-      mergedSystems.length === 0
-    ) {
+    if (!statePrefill && mergedSystems.length === 0) {
       return undefined;
     }
 
@@ -59,51 +56,54 @@ export function ContactsPage() {
   }, [location.state, searchParams]);
 
   const phoneHref = `tel:${SITE_CONFIG.phone.replace(/[^\d+]/g, '')}`;
-  const dispatchHref = `tel:${SITE_CONFIG.dispatchPhone24x7.replace(/[^\d+]/g, '')}`;
 
   return (
-    <div className="bg-[#0A0D12] py-12 sm:py-16">
+    <div className="bg-[var(--bg-canvas)] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           as="h1"
-          eyebrow="Связь и технический аудит"
-          title="Контакты и заявка на аудит"
-          subtitle="Свяжитесь с инженерным отделом или направьте параметры объекта для подготовки предварительного регламента ППР."
+          eyebrow="Связь и коммерческие предложения"
+          title="Контакты и запрос расчёта КП"
+          subtitle="Свяжитесь с инженерным отделом или направьте техническое задание и регламенты оборудования для подготовки коммерческого предложения."
         />
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <aside className="space-y-4 lg:col-span-5">
-            <div className="rounded-[6px] border border-[#263040] bg-[#11161E] p-5">
+            <div className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
               <div className="flex items-center gap-2">
-                <span
+                <ShieldCheck
                   aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-full bg-[#10B981]"
+                  className="h-4 w-4 shrink-0 text-[var(--status-ok)]"
                 />
-                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#10B981]">
-                  Аварийная диспетчерская 24/7
+                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--status-ok)]">
+                  Диспетчеризация по SLA
                 </span>
               </div>
-              <a
-                href={dispatchHref}
-                className="mt-2.5 block font-mono text-xl font-semibold tabular-nums text-[#F1F5F9] transition-colors hover:text-[#22D3EE]"
-              >
-                {SITE_CONFIG.dispatchPhone24x7}
-              </a>
-              <p className="mt-1.5 text-xs text-[#94A3B8]">
-                Круглосуточный приём аварийных заявок и мониторинг объектов на договоре ТО.
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                {SITE_CONFIG.sla24x7Notice}
               </p>
+              <Link
+                to="/sla-24-7"
+                className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent-primary)] transition-colors hover:underline"
+              >
+                <span>Условия SLA и контакты диспетчерской</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
-            <div className="divide-y divide-[#263040] rounded-[6px] border border-[#263040] bg-[#11161E]">
+            <div className="divide-y divide-[var(--border-subtle)] rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               <div className="flex items-start gap-3 p-5">
-                <Phone aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#22D3EE]" />
+                <Phone
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                />
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
                     Отдел эксплуатации и договоров
                   </p>
                   <a
                     href={phoneHref}
-                    className="mt-1 block font-mono text-sm font-medium tabular-nums text-[#F1F5F9] transition-colors hover:text-[#22D3EE]"
+                    className="mt-1 block font-mono text-sm font-medium tabular-nums text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)]"
                   >
                     {SITE_CONFIG.phone}
                   </a>
@@ -111,14 +111,17 @@ export function ContactsPage() {
               </div>
 
               <div className="flex items-start gap-3 p-5">
-                <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#22D3EE]" />
+                <Mail
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                />
                 <div className="min-w-0">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8]">
-                    Электронная почта для ТЗ
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Электронная почта для ТЗ и КП
                   </p>
                   <a
                     href={`mailto:${SITE_CONFIG.email}`}
-                    className="mt-1 block break-all font-mono text-sm text-[#F1F5F9] transition-colors hover:text-[#22D3EE]"
+                    className="mt-1 block break-all font-mono text-sm text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)]"
                   >
                     {SITE_CONFIG.email}
                   </a>
@@ -126,32 +129,38 @@ export function ContactsPage() {
               </div>
 
               <div className="flex items-start gap-3 p-5">
-                <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#94A3B8]" />
+                <MapPin
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                />
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
                     Инженерный офис
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#F1F5F9]">
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
                     {SITE_CONFIG.address}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3 p-5">
-                <Clock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#94A3B8]" />
+                <Clock
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                />
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#94A3B8]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
                     Режим работы
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#CBD5E1]">
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
                     {SITE_CONFIG.workHours}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-[4px] border border-[#263040] bg-[#11161E]/60 p-4 text-xs leading-relaxed text-[#94A3B8]">
-              <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" />
+            <div className="flex items-start gap-2.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4 text-xs leading-relaxed text-[var(--text-muted)]">
+              <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
               <p>
                 Приведённые контакты и реквизиты являются демонстрационными плейсхолдерами и
                 вынесены в конфигурацию портала для быстрой замены на боевые данные.

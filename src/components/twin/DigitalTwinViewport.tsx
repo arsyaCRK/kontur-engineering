@@ -10,10 +10,11 @@ import {
   type ReactNode,
 } from 'react';
 import { isSystemEnabled, type SystemSlug } from '../../config/features';
+import { PoiOverlay } from './PoiOverlay';
 import { SchematicFallback } from './SchematicFallback';
 import { useTwin } from './TwinContext';
 import { TwinHud } from './TwinHud';
-import type { DigitalTwinViewportProps } from './types';
+import type { DigitalTwinViewportProps, PoiOverlayHandle } from './types';
 import {
   isWebGL2Available,
   prefersReducedMotion,
@@ -65,6 +66,7 @@ export function DigitalTwinViewport({
   const { setActiveSystem, resetView } = useTwin();
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const poiOverlayRef = useRef<PoiOverlayHandle | null>(null);
   const wasSystemRouteRef = useRef<boolean>(false);
   const prevSlugRef = useRef<SystemSlug | null>(null);
 
@@ -174,10 +176,12 @@ export function DigitalTwinViewport({
       ? 'context-lost'
       : 'no-webgl';
 
-  const heightClass =
-    mode === 'hero'
-      ? 'h-[430px] sm:h-[500px] lg:h-[58vh] lg:min-h-[480px] lg:max-h-[580px]'
-      : 'h-[400px] sm:h-[460px] lg:h-[500px]';
+  const modeLayoutClass =
+    mode === 'paused'
+      ? 'h-0 min-h-0 max-h-0 opacity-0 pointer-events-none overflow-hidden border-b-0'
+      : mode === 'hero'
+        ? 'h-[72svh] min-h-[540px] max-h-[680px] sm:h-[68vh] lg:h-[78vh] lg:min-h-[640px] lg:max-h-[820px] opacity-100 border-b border-[var(--border-subtle)]'
+        : 'h-[52svh] min-h-[420px] sm:h-[52vh] lg:h-[56vh] lg:min-h-[480px] lg:max-h-[560px] opacity-100 border-b border-[var(--border-subtle)]';
 
   return (
     <section
@@ -190,9 +194,7 @@ export function DigitalTwinViewport({
       style={{
         touchAction: isNarrowViewport && touchOrbitEnabled ? 'none' : 'pan-y',
       }}
-      className={`relative w-full overflow-hidden border-b border-[#263040] bg-[#0A0D12] ${heightClass} ${
-        mode === 'paused' ? 'hidden' : 'block'
-      }`}
+      className={`relative w-full overflow-hidden bg-[var(--bg-canvas)] transition-[height,max-height,min-height,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${modeLayoutClass}`}
     >
       {/* 3D WebGL2 Canvas (lazy-loaded on first active entry, persisted across route transitions) */}
       {shouldMountCanvas ? (
@@ -210,12 +212,18 @@ export function DigitalTwinViewport({
                 isInteractive={isCanvasInteractive}
                 reducedMotion={reducedMotion}
                 onContextLost={handleContextLost}
+                poiOverlayRef={poiOverlayRef}
               />
             </Suspense>
           </TwinCanvasErrorBoundary>
         </div>
       ) : (
         hasEverBeenActive && <SchematicFallback reason={fallbackReason} />
+      )}
+
+      {/* Zero-Overlap Screen-Space POI Overlay with SVG Leader Lines (3D mode only) */}
+      {shouldMountCanvas && mode !== 'paused' && (
+        <PoiOverlay overlayHandleRef={poiOverlayRef} />
       )}
 
       {/* Frosted Planpoint HUD Overlay */}

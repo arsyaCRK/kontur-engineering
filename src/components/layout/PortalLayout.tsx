@@ -4,6 +4,7 @@ import { isSystemEnabled, type SystemSlug } from '../../config/features';
 import { DigitalTwinViewport } from '../twin/DigitalTwinViewport';
 import { TwinProvider } from '../twin/TwinContext';
 import type { TwinViewportMode } from '../twin/types';
+import { PageTransition } from '../ui/Motion';
 import { Footer } from './Footer';
 import { Header } from './Header';
 
@@ -36,11 +37,13 @@ export function PortalLayout() {
 
   return (
     <TwinProvider>
-      <div className="flex min-h-screen flex-col bg-[#0A0D12] text-[#F1F5F9]">
+      <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <Header />
         <main className="flex-1">
           <DigitalTwinViewport mode={mode} routeSystemSlug={routeSystemSlug} />
-          <Outlet />
+          <PageTransition routeKey={pathname}>
+            <Outlet />
+          </PageTransition>
         </main>
         <Footer />
       </div>

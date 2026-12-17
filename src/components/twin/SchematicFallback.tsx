@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { isSystemEnabled, type SystemSlug } from '../../config/features';
 import { getVisibleSystems } from '../../data/systems';
+import { useSafeTheme } from './theme';
 import { useTwin } from './TwinContext';
 import { TwinSystemIcon } from './TwinSystemIcon';
 
@@ -10,15 +11,17 @@ export interface SchematicFallbackProps {
 
 export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProps) {
   const { activeSystem, viewMode, setActiveSystem } = useTwin();
+  const theme = useSafeTheme();
   const visibleSystems = useMemo(() => getVisibleSystems(), []);
   const fireSafetyEnabled = isSystemEnabled('fire-safety');
 
+  const isLight = theme === 'light';
   const isExploded = viewMode === 'exploded';
   const isSolid = viewMode === 'solid';
 
   const layerOpacity = (slug: SystemSlug): number => {
-    if (activeSystem === null) return 0.92;
-    return activeSystem === slug ? 1 : 0.18;
+    if (activeSystem === null) return 0.94;
+    return activeSystem === slug ? 1 : 0.16;
   };
 
   const activeDef = activeSystem
@@ -34,6 +37,55 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
           ? '2D-схема · Резервный режим отображения'
           : '2D-схема · Интерактивный разрез здания';
 
+  // Theme-adaptive architectural fills/strokes for 2D SVG cross-section
+  const svgColors = isLight
+    ? {
+        datum: '#94A3B8',
+        label: '#475569',
+        slab: isSolid ? '#CBD5E1' : '#E2E8F0',
+        slabStroke: '#64748B',
+        shell: isSolid ? 'rgba(203, 213, 225, 0.82)' : 'rgba(248, 250, 252, 0.78)',
+        shellStroke: '#94A3B8',
+        basementFill: 'rgba(226, 232, 240, 0.72)',
+        powerFill: 'rgba(245, 158, 11, 0.14)',
+        mechFill: 'rgba(34, 211, 238, 0.14)',
+        bmsFill: 'rgba(16, 185, 129, 0.14)',
+        skudFill: 'rgba(249, 115, 22, 0.14)',
+        cctvFill: 'rgba(59, 130, 246, 0.20)',
+        sksFill: 'rgba(132, 204, 22, 0.16)',
+        fireFill: 'rgba(239, 68, 68, 0.14)',
+        powerText: '#B45309',
+        mechText: '#0E7490',
+        bmsText: '#047857',
+        skudText: '#C2410C',
+        cctvText: '#1D4ED8',
+        sksText: '#4D7C0F',
+        fireText: '#B91C1C',
+      }
+    : {
+        datum: '#263040',
+        label: '#94A3B8',
+        slab: isSolid ? '#243244' : '#18202B',
+        slabStroke: '#384B66',
+        shell: isSolid ? 'rgba(24, 34, 48, 0.85)' : 'rgba(17, 22, 30, 0.45)',
+        shellStroke: '#263040',
+        basementFill: 'rgba(17, 22, 30, 0.72)',
+        powerFill: '#2A1F0D',
+        mechFill: '#112633',
+        bmsFill: '#0D261F',
+        skudFill: '#2C180B',
+        cctvFill: 'rgba(59, 130, 246, 0.24)',
+        sksFill: '#1B2A0F',
+        fireFill: '#2E1014',
+        powerText: '#F59E0B',
+        mechText: '#22D3EE',
+        bmsText: '#10B981',
+        skudText: '#F97316',
+        cctvText: '#3B82F6',
+        sksText: '#84CC16',
+        fireText: '#EF4444',
+      };
+
   // Vertical floor offsets expand cleanly in `exploded` viewMode
   const dy = {
     roof: isExploded ? -14 : 0,
@@ -47,22 +99,26 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
   return (
     <div
       data-testid="schematic-fallback"
-      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#0A0D12] px-4 py-14 sm:px-8"
+      data-theme-mode={theme}
+      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[var(--bg-canvas)] px-4 py-14 sm:px-8"
     >
       {/* Subtle CAD coordinate grid backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-35"
+        className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(38, 48, 64, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(38, 48, 64, 0.45) 1px, transparent 1px)',
+            'linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px)',
           backgroundSize: '32px 32px',
         }}
       />
 
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-3">
-        <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#263040] bg-[#11161E]/90 px-2.5 py-1 font-mono text-[11px] text-[#94A3B8]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22D3EE]" aria-hidden="true" />
+        <div className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-2.5 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]"
+            aria-hidden="true"
+          />
           <span>{reasonLabel}</span>
         </div>
 
@@ -71,13 +127,21 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
           viewBox="0 0 800 440"
           role="img"
           aria-label="Интерактивный инженерный разрез здания по уровням от -1 до +5"
-          className="h-auto max-h-[340px] w-full select-none"
+          className="h-auto max-h-[360px] w-full select-none"
         >
           <title>Инженерный разрез здания КОНТУР ИНЖИНИРИНГ (уровни -1..+5)</title>
 
           {/* Architectural Grid / Datum Axes */}
-          <line x1="60" y1="336" x2="740" y2="336" stroke="#263040" strokeDasharray="4 4" strokeWidth="1" />
-          <text x="64" y="330" fill="#94A3B8" fontSize="10" fontFamily="JetBrains Mono, monospace">
+          <line
+            x1="60"
+            y1="336"
+            x2="740"
+            y2="336"
+            stroke={svgColors.datum}
+            strokeDasharray="4 4"
+            strokeWidth="1"
+          />
+          <text x="64" y="330" fill={svgColors.label} fontSize="10" fontFamily="JetBrains Mono, monospace">
             ОТМ. 0.000
           </text>
 
@@ -88,14 +152,15 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               y="72"
               width="480"
               height="12"
-              fill={isSolid ? '#243244' : '#18202B'}
-              stroke="#384B66"
+              fill={svgColors.slab}
+              stroke={svgColors.slabStroke}
               strokeWidth="1.2"
             />
-            {/* Roof parapet */}
-            <rect x="160" y="56" width="10" height="16" fill="#18202B" stroke="#384B66" />
-            <rect x="630" y="56" width="10" height="16" fill="#18202B" stroke="#384B66" />
-            <text x="86" y="76" fill="#94A3B8" fontSize="11" fontFamily="JetBrains Mono, monospace">
+            {/* Roof parapet + safety railing */}
+            <rect x="160" y="56" width="10" height="16" fill={svgColors.slab} stroke={svgColors.slabStroke} />
+            <rect x="630" y="56" width="10" height="16" fill={svgColors.slab} stroke={svgColors.slabStroke} />
+            <line x1="165" y1="50" x2="635" y2="50" stroke={svgColors.slabStroke} strokeWidth="1" strokeDasharray="3 3" />
+            <text x="86" y="76" fill={svgColors.label} fontSize="11" fontFamily="JetBrains Mono, monospace">
               +5 КРОВЛЯ
             </text>
 
@@ -106,26 +171,28 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               className="cursor-pointer"
             >
               {/* AHU / ПВУ */}
-              <rect x="200" y="42" width="110" height="30" rx="2" fill="#112633" stroke="#22D3EE" strokeWidth="1.5" />
-              <text x="218" y="61" fill="#22D3EE" fontSize="10" fontFamily="JetBrains Mono, monospace">
+              <rect x="200" y="42" width="110" height="30" rx="2" fill={svgColors.mechFill} stroke="#22D3EE" strokeWidth="1.5" />
+              <text x="218" y="61" fill={svgColors.mechText} fontSize="10" fontFamily="JetBrains Mono, monospace">
                 ПВУ / AHU
               </text>
-              {/* Twin Chillers */}
-              <rect x="445" y="38" width="150" height="34" rx="2" fill="#112633" stroke="#22D3EE" strokeWidth="1.5" />
-              <circle cx="485" cy="55" r="9" fill="none" stroke="#22D3EE" strokeWidth="1.3" />
-              <circle cx="555" cy="55" r="9" fill="none" stroke="#22D3EE" strokeWidth="1.3" />
-              <text x="502" y="58" fill="#22D3EE" fontSize="9" fontFamily="JetBrains Mono, monospace">
-                КР-01
+              {/* Twin V-Coil Chillers */}
+              <rect x="445" y="38" width="150" height="34" rx="2" fill={svgColors.mechFill} stroke="#22D3EE" strokeWidth="1.5" />
+              <circle cx="476" cy="55" r="7.5" fill="none" stroke="#22D3EE" strokeWidth="1.3" />
+              <circle cx="502" cy="55" r="7.5" fill="none" stroke="#22D3EE" strokeWidth="1.3" />
+              <circle cx="546" cy="55" r="7.5" fill="none" stroke="#22D3EE" strokeWidth="1.3" />
+              <circle cx="572" cy="55" r="7.5" fill="none" stroke="#22D3EE" strokeWidth="1.3" />
+              <text x="514" y="34" fill={svgColors.mechText} fontSize="9" fontFamily="JetBrains Mono, monospace">
+                КР-01 / 02
               </text>
             </g>
           </g>
 
           {/* LEVELS +4, +3, +2: TYPICAL FLOORS */}
           {[
-            { label: '+4 ЭТАЖ', y: 138, offset: dy.f4 },
-            { label: '+3 ЭТАЖ', y: 202, offset: dy.f3 },
-            { label: '+2 ЭТАЖ', y: 266, offset: dy.f2 },
-          ].map((floor, idx) => (
+            { label: '+4 ЭТАЖ', y: 138, offset: dy.f4, floorNum: 4 },
+            { label: '+3 ЭТАЖ', y: 202, offset: dy.f3, floorNum: 3 },
+            { label: '+2 ЭТАЖ', y: 266, offset: dy.f2, floorNum: 2 },
+          ].map((floor) => (
             <g key={floor.label} transform={`translate(0, ${floor.offset})`}>
               {/* Architectural shell */}
               <rect
@@ -133,13 +200,13 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
                 y={floor.y - 54}
                 width="464"
                 height="54"
-                fill={isSolid ? 'rgba(24, 34, 48, 0.85)' : 'rgba(17, 22, 30, 0.45)'}
-                stroke="#263040"
+                fill={svgColors.shell}
+                stroke={svgColors.shellStroke}
                 strokeWidth="1.2"
               />
               {/* Floor slab */}
-              <rect x="164" y={floor.y} width="472" height="10" fill="#18202B" stroke="#384B66" strokeWidth="1" />
-              <text x="86" y={floor.y - 22} fill="#94A3B8" fontSize="11" fontFamily="JetBrains Mono, monospace">
+              <rect x="164" y={floor.y} width="472" height="10" fill={svgColors.slab} stroke={svgColors.slabStroke} strokeWidth="1" />
+              <text x="86" y={floor.y - 22} fill={svgColors.label} fontSize="11" fontFamily="JetBrains Mono, monospace">
                 {floor.label}
               </text>
 
@@ -149,19 +216,27 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
                 onClick={() => setActiveSystem('power')}
                 className="cursor-pointer"
               >
-                <rect x="230" y={floor.y - 34} width="32" height="30" rx="2" fill="#2A1F0D" stroke="#F59E0B" strokeWidth="1.3" />
-                <text x="234" y={floor.y - 16} fill="#F59E0B" fontSize="9" fontFamily="JetBrains Mono, monospace">
+                <rect x="224" y={floor.y - 34} width="32" height="30" rx="2" fill={svgColors.powerFill} stroke="#F59E0B" strokeWidth="1.3" />
+                <text x="229" y={floor.y - 16} fill={svgColors.powerText} fontSize="9" fontFamily="JetBrains Mono, monospace">
                   ЩС
                 </text>
               </g>
 
-              {/* Mechanics HVAC plenum duct (#22D3EE) */}
+              {/* Mechanics HVAC plenum duct + Precision AC on +2 (#22D3EE) */}
               <g
                 opacity={layerOpacity('mechanics')}
                 onClick={() => setActiveSystem('mechanics')}
                 className="cursor-pointer"
               >
-                <rect x="445" y={floor.y - 46} width="165" height="10" rx="1" fill="#112633" stroke="#22D3EE" strokeWidth="1.2" />
+                <rect x="442" y={floor.y - 47} width="170" height="9" rx="1" fill={svgColors.mechFill} stroke="#22D3EE" strokeWidth="1.2" />
+                {floor.floorNum === 2 && (
+                  <>
+                    <rect x="272" y={floor.y - 38} width="64" height="34" rx="2" fill={svgColors.mechFill} stroke="#22D3EE" strokeWidth="1.4" />
+                    <text x="277" y={floor.y - 18} fill={svgColors.mechText} fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                      ПРЕЦ.АС
+                    </text>
+                  </>
+                )}
               </g>
 
               {/* Automation central BMS / PLC rack (#10B981) */}
@@ -170,10 +245,45 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
                 onClick={() => setActiveSystem('automation')}
                 className="cursor-pointer"
               >
-                <rect x="372" y={floor.y - 40} width="56" height="36" rx="2" fill="#0D261F" stroke="#10B981" strokeWidth="1.5" />
-                <text x="380" y={floor.y - 18} fill="#10B981" fontSize="9" fontFamily="JetBrains Mono, monospace">
-                  {idx === 1 ? 'BMS' : 'ПЛК'}
+                <rect x="372" y={floor.y - 40} width="56" height="36" rx="2" fill={svgColors.bmsFill} stroke="#10B981" strokeWidth="1.5" />
+                <text x="380" y={floor.y - 18} fill={svgColors.bmsText} fontSize="9" fontFamily="JetBrains Mono, monospace">
+                  {floor.floorNum === 3 ? 'SCADA' : 'BMS'}
                 </text>
+              </g>
+
+              {/* SKS (#84CC16): 19" 42U Telecom / Cross-Connect Racks & Horizontal Trays */}
+              <g
+                opacity={layerOpacity('sks')}
+                onClick={() => setActiveSystem('sks')}
+                className="cursor-pointer"
+              >
+                {/* Horizontal structured cable tray */}
+                <line
+                  x1="442"
+                  y1={floor.y - 34}
+                  x2="585"
+                  y2={floor.y - 34}
+                  stroke="#84CC16"
+                  strokeWidth="2"
+                  strokeDasharray="4 2"
+                />
+                {floor.floorNum <= 3 && (
+                  <>
+                    <rect
+                      x="546"
+                      y={floor.y - 34}
+                      width="66"
+                      height="30"
+                      rx="2"
+                      fill={svgColors.sksFill}
+                      stroke="#84CC16"
+                      strokeWidth="1.4"
+                    />
+                    <text x="553" y={floor.y - 16} fill={svgColors.sksText} fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                      {floor.floorNum === 2 ? 'СКС ODF' : 'СКС 42U'}
+                    </text>
+                  </>
+                )}
               </g>
 
               {/* Conditional Fire-Safety Detectors (ONLY when feature flag is enabled!) */}
@@ -197,12 +307,12 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               y="276"
               width="464"
               height="60"
-              fill={isSolid ? 'rgba(24, 34, 48, 0.85)' : 'rgba(17, 22, 30, 0.5)'}
-              stroke="#263040"
+              fill={svgColors.shell}
+              stroke={svgColors.shellStroke}
               strokeWidth="1.2"
             />
-            <rect x="160" y="336" width="480" height="10" fill="#18202B" stroke="#384B66" strokeWidth="1.2" />
-            <text x="86" y="310" fill="#94A3B8" fontSize="11" fontFamily="JetBrains Mono, monospace">
+            <rect x="160" y="336" width="480" height="10" fill={svgColors.slab} stroke={svgColors.slabStroke} strokeWidth="1.2" />
+            <text x="86" y="310" fill={svgColors.label} fontSize="11" fontFamily="JetBrains Mono, monospace">
               +1 ЛОББИ
             </text>
 
@@ -212,11 +322,11 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               onClick={() => setActiveSystem('skud')}
               className="cursor-pointer"
             >
-              <rect x="310" y="302" width="180" height="32" rx="2" fill="#2C180B" stroke="#F97316" strokeWidth="1.5" />
+              <rect x="310" y="302" width="180" height="32" rx="2" fill={svgColors.skudFill} stroke="#F97316" strokeWidth="1.5" />
               <line x1="355" y1="302" x2="355" y2="334" stroke="#F97316" strokeWidth="1.2" />
               <line x1="400" y1="302" x2="400" y2="334" stroke="#F97316" strokeWidth="1.2" />
               <line x1="445" y1="302" x2="445" y2="334" stroke="#F97316" strokeWidth="1.2" />
-              <text x="366" y="296" fill="#F97316" fontSize="10" fontFamily="JetBrains Mono, monospace">
+              <text x="366" y="296" fill={svgColors.skudText} fontSize="10" fontFamily="JetBrains Mono, monospace">
                 СКУД · 4 ПРОХОДА
               </text>
             </g>
@@ -227,13 +337,11 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               onClick={() => setActiveSystem('cctv')}
               className="cursor-pointer"
             >
-              {/* Left camera + FOV */}
-              <polygon points="184,284 268,334 184,334" fill="rgba(59, 130, 246, 0.24)" stroke="#3B82F6" strokeWidth="1.2" />
+              <polygon points="184,284 268,334 184,334" fill={svgColors.cctvFill} stroke="#3B82F6" strokeWidth="1.2" />
               <circle cx="184" cy="284" r="5" fill="#3B82F6" />
-              {/* Right camera + FOV */}
-              <polygon points="616,284 532,334 616,334" fill="rgba(59, 130, 246, 0.24)" stroke="#3B82F6" strokeWidth="1.2" />
+              <polygon points="616,284 532,334 616,334" fill={svgColors.cctvFill} stroke="#3B82F6" strokeWidth="1.2" />
               <circle cx="616" cy="284" r="5" fill="#3B82F6" />
-              <text x="546" y="292" fill="#3B82F6" fontSize="10" fontFamily="JetBrains Mono, monospace">
+              <text x="546" y="292" fill={svgColors.cctvText} fontSize="10" fontFamily="JetBrains Mono, monospace">
                 CCTV FOV
               </text>
             </g>
@@ -245,8 +353,8 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
                 onClick={() => setActiveSystem('fire-safety')}
                 className="cursor-pointer"
               >
-                <rect x="498" y="302" width="38" height="28" rx="2" fill="#2E1014" stroke="#EF4444" strokeWidth="1.5" />
-                <text x="502" y="320" fill="#EF4444" fontSize="9" fontFamily="JetBrains Mono, monospace">
+                <rect x="498" y="302" width="38" height="28" rx="2" fill={svgColors.fireFill} stroke="#EF4444" strokeWidth="1.5" />
+                <text x="502" y="320" fill={svgColors.fireText} fontSize="9" fontFamily="JetBrains Mono, monospace">
                   ППКП
                 </text>
               </g>
@@ -260,23 +368,24 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               y="346"
               width="480"
               height="62"
-              fill="rgba(17, 22, 30, 0.72)"
-              stroke="#263040"
+              fill={svgColors.basementFill}
+              stroke={svgColors.shellStroke}
               strokeWidth="1.2"
             />
-            <rect x="152" y="408" width="496" height="10" fill="#18202B" stroke="#384B66" strokeWidth="1.2" />
-            <text x="86" y="382" fill="#94A3B8" fontSize="11" fontFamily="JetBrains Mono, monospace">
+            <rect x="152" y="408" width="496" height="10" fill={svgColors.slab} stroke={svgColors.slabStroke} strokeWidth="1.2" />
+            <text x="86" y="382" fill={svgColors.label} fontSize="11" fontFamily="JetBrains Mono, monospace">
               -1 ПОДВАЛ
             </text>
 
-            {/* Power: ГРЩ & АВР (#F59E0B) */}
+            {/* Power: 10kV entry + ГРЩ & АВР (#F59E0B) */}
             <g
               opacity={layerOpacity('power')}
               onClick={() => setActiveSystem('power')}
               className="cursor-pointer"
             >
-              <rect x="184" y="358" width="150" height="44" rx="2" fill="#2A1F0D" stroke="#F59E0B" strokeWidth="1.6" />
-              <text x="200" y="384" fill="#F59E0B" fontSize="11" fontFamily="JetBrains Mono, monospace">
+              <line x1="112" y1="382" x2="184" y2="382" stroke="#F59E0B" strokeWidth="2.5" strokeDasharray="5 2" />
+              <rect x="184" y="358" width="150" height="44" rx="2" fill={svgColors.powerFill} stroke="#F59E0B" strokeWidth="1.6" />
+              <text x="196" y="384" fill={svgColors.powerText} fontSize="10.5" fontFamily="JetBrains Mono, monospace">
                 ГРЩ-0.4 кВ / АВР
               </text>
             </g>
@@ -287,8 +396,8 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
               onClick={() => setActiveSystem('mechanics')}
               className="cursor-pointer"
             >
-              <rect x="450" y="358" width="166" height="44" rx="2" fill="#112633" stroke="#22D3EE" strokeWidth="1.6" />
-              <text x="468" y="384" fill="#22D3EE" fontSize="11" fontFamily="JetBrains Mono, monospace">
+              <rect x="450" y="358" width="166" height="44" rx="2" fill={svgColors.mechFill} stroke="#22D3EE" strokeWidth="1.6" />
+              <text x="468" y="384" fill={svgColors.mechText} fontSize="10.5" fontFamily="JetBrains Mono, monospace">
                 ИТП / НАСОСЫ КНС
               </text>
             </g>
@@ -296,9 +405,9 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
 
           {/* VERTICAL RISER TRUNKS */}
           <line
-            x1="246"
+            x1="240"
             y1={108 + dy.f4}
-            x2="246"
+            x2="240"
             y2={358 + dy.basement}
             stroke="#F59E0B"
             strokeWidth="3"
@@ -315,13 +424,23 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
             opacity={layerOpacity('automation')}
           />
           <line
-            x1="518"
+            x1="514"
             y1={72 + dy.roof}
-            x2="518"
+            x2="514"
             y2={358 + dy.basement}
             stroke="#22D3EE"
             strokeWidth="3"
             opacity={layerOpacity('mechanics')}
+          />
+          {/* SKS Lime Optical Fiber Backbone Riser (+1..+4) */}
+          <line
+            x1="578"
+            y1={108 + dy.f4}
+            x2="578"
+            y2={302 + dy.lobby}
+            stroke="#84CC16"
+            strokeWidth="2.8"
+            opacity={layerOpacity('sks')}
           />
           {fireSafetyEnabled && (
             <line
@@ -338,31 +457,31 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
 
         {/* Compact inline semantic legend & quick telemetry readout for 2D fallback */}
         {activeDef ? (
-          <div className="flex flex-wrap items-center justify-center gap-3 rounded-[4px] border border-[#263040] bg-[#11161E]/90 px-3 py-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#F1F5F9]">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
               <TwinSystemIcon name={activeDef.iconName} color={activeDef.color} className="h-3.5 w-3.5" />
               {activeDef.shortName}
             </span>
             {activeDef.poiTelemetry.map((poi) => (
               <span
                 key={poi.id}
-                className="font-mono tabular-nums text-[#94A3B8]"
+                className="font-mono tabular-nums text-[var(--text-muted)]"
               >
                 {poi.label}:{' '}
-                <strong className="text-[#F1F5F9]">
+                <strong className="text-[var(--text-primary)]">
                   {poi.metric} {poi.unit}
                 </strong>
               </span>
             ))}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#94A3B8]">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-[var(--text-muted)]">
             {visibleSystems.map((sys) => (
               <button
                 key={sys.slug}
                 type="button"
                 onClick={() => setActiveSystem(sys.slug)}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#263040] bg-[#11161E]/85 px-2 py-1 hover:bg-[#18202B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-2 py-1 hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
               >
                 <span
                   className="h-2 w-2 rounded-full"
@@ -370,7 +489,7 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
                   aria-hidden="true"
                 />
                 <TwinSystemIcon name={sys.iconName} color={sys.color} className="h-3 w-3" />
-                <span className="text-[#F1F5F9]">{sys.shortName}</span>
+                <span className="text-[var(--text-primary)]">{sys.shortName}</span>
               </button>
             ))}
           </div>

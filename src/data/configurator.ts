@@ -2,7 +2,7 @@ import { isSystemEnabled, type SystemSlug } from '../config/features';
 import type { BuildingType } from './cases';
 import { getSystemBySlug, type PprSchedule } from './systems';
 
-export type AreaTier = 'under-5k' | '5k-20k' | '20k-50k' | 'over-50k';
+export type AreaTier = 'under-1k' | '1k-5k' | '5k-20k' | '20k-50k' | 'over-50k';
 
 export interface ConfiguratorInput {
   buildingType: BuildingType;
@@ -30,6 +30,8 @@ export interface AuditPrefillState {
   summaryNote?: string;
 }
 
+export type RequestPrefillState = AuditPrefillState;
+
 export const BUILDING_TYPES: ReadonlyArray<{
   value: BuildingType;
   label: string;
@@ -38,12 +40,12 @@ export const BUILDING_TYPES: ReadonlyArray<{
   {
     value: 'business-center',
     label: 'Бизнес-центр',
-    description: 'Офисные здания класса A/B+, повышенные требования к микроклимату и СКУД',
+    description: 'Офисные здания класса A/B+, повышенные требования к микроклимату, СКУД и СКС',
   },
   {
     value: 'warehouse',
     label: 'Склад / Логистика',
-    description: 'Терминалы, распределительные центры, круглосуточный режим отгрузок',
+    description: 'Терминалы, распределительные центры, непрерывный режим отгрузок',
   },
   {
     value: 'industrial',
@@ -55,20 +57,32 @@ export const BUILDING_TYPES: ReadonlyArray<{
     label: 'МФК / ТЦ',
     description: 'Высокая проходимость, комбинированные контуры вентиляции и безопасности',
   },
+  {
+    value: 'data-center',
+    label: 'ЦОД',
+    description: 'Центры обработки данных и серверные: прецизионное охлаждение, СКС и резервирование питания',
+  },
+  {
+    value: 'other',
+    label: 'Другое',
+    description: 'Административные, лабораторные, медицинские и нестандартные объекты',
+  },
 ];
 
 export const AREA_TIERS: ReadonlyArray<{ value: AreaTier; label: string }> = [
-  { value: 'under-5k', label: 'до 5 000 м²' },
+  { value: 'under-1k', label: 'до 1 000 м²' },
+  { value: '1k-5k', label: '1 000 – 5 000 м²' },
   { value: '5k-20k', label: '5 000 – 20 000 м²' },
   { value: '20k-50k', label: '20 000 – 50 000 м²' },
   { value: 'over-50k', label: 'свыше 50 000 м²' },
 ];
 
 const AREA_BASE_SCORE: Record<AreaTier, number> = {
-  'under-5k': 1,
-  '5k-20k': 2,
-  '20k-50k': 4,
-  'over-50k': 6,
+  'under-1k': 0.6,
+  '1k-5k': 1.2,
+  '5k-20k': 2.2,
+  '20k-50k': 4.0,
+  'over-50k': 6.0,
 };
 
 const BUILDING_MULTIPLIER: Record<BuildingType, number> = {
@@ -76,6 +90,8 @@ const BUILDING_MULTIPLIER: Record<BuildingType, number> = {
   warehouse: 1.0,
   industrial: 1.25,
   'mixed-use': 1.2,
+  'data-center': 1.45,
+  other: 1.05,
 };
 
 const PERIOD_TITLES: ReadonlyArray<{ period: keyof PprSchedule; title: string }> = [
@@ -115,20 +131,24 @@ export function calculateMaintenancePlan(input: ConfiguratorInput): Configurator
   let visitFrequency: string;
   let responseSla: string;
 
-  if (complexityScore < 3.5) {
+  if (input.buildingType === 'data-center' && complexityScore >= 5.0) {
+    teamSizeLabel = 'Выделенная инженерная смена ЦОД · 6–8 специалистов';
+    visitFrequency = 'Постоянный контроль прецизионного охлаждения, питания и СКС + регламент ППР';
+    responseSla = 'Реакция на инцидент < 10 мин · Усиление профильной бригадой до 2 часов';
+  } else if (complexityScore < 3.2) {
     teamSizeLabel = 'Мобильная бригада · 2 инженера';
     visitFrequency = '2 плановых визита в месяц + сезонные ППР';
     responseSla = 'Реакция диспетчера < 15 мин · Выезд до 4 часов';
-  } else if (complexityScore < 6.0) {
+  } else if (complexityScore < 5.8) {
     teamSizeLabel = 'Закреплённая бригада · 3–4 инженера';
     visitFrequency = 'Еженедельные обходы + полный цикл ППР';
     responseSla = 'Реакция диспетчера < 15 мин · Выезд до 3 часов';
-  } else if (complexityScore < 9.0) {
+  } else if (complexityScore < 8.8) {
     teamSizeLabel = 'Объектовый пост (5/2) · 4–6 специалистов + мобильный резерв';
-    visitFrequency = 'Ежедневное дежурство на объекте + 24/7 диспетчерская';
+    visitFrequency = 'Ежедневное дежурство на объекте + аварийная диспетчеризация по SLA';
     responseSla = 'Реакция на объекте < 15 мин · Усиление до 2 часов';
   } else {
-    teamSizeLabel = 'Круглосуточный инженерный пост (24/7) · 8+ специалистов';
+    teamSizeLabel = 'Круглосуточный инженерный пост (по SLA) · 8+ специалистов';
     visitFrequency = 'Постоянное сменное присутствие + выделенный главный инженер';
     responseSla = 'Немедленная реакция на объекте · Резервная бригада до 2 часов';
   }

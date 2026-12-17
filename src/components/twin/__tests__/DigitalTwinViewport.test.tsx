@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { THEME_STORAGE_KEY, ThemeProvider } from '../../../context/ThemeContext';
 import type { DigitalTwinCanvasProps } from '../DigitalTwinCanvas';
 import { DigitalTwinViewport } from '../DigitalTwinViewport';
 import { TwinProvider } from '../TwinContext';
@@ -30,7 +31,19 @@ vi.mock('../DigitalTwinCanvas', () => ({
 
 function renderViewport(
   ui: React.ReactElement,
+  options?: { withTheme?: 'light' | 'dark' },
 ) {
+  if (options?.withTheme) {
+    window.localStorage.setItem(THEME_STORAGE_KEY, options.withTheme);
+    return render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <TwinProvider>{ui}</TwinProvider>
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+  }
+
   return render(
     <MemoryRouter>
       <TwinProvider>{ui}</TwinProvider>
@@ -43,22 +56,27 @@ describe('DigitalTwinViewport', () => {
     mockCanvasShouldThrow = false;
     latestOnContextLost = null;
     latestCanvasProps = null;
+    window.localStorage.clear();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('renders interactive 2D SVG SchematicFallback when WebGL2 is unavailable', () => {
+  it('renders interactive 2D SVG SchematicFallback including SKS when WebGL2 is unavailable', () => {
     vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(false);
 
-    renderViewport(<DigitalTwinViewport mode="hero" />);
+    const { container } = renderViewport(<DigitalTwinViewport mode="hero" />);
 
     const fallback = screen.getByTestId('schematic-fallback');
     expect(fallback).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /разрез здания/i })).toBeInTheDocument();
+    expect(fallback).toHaveTextContent('СКС ODF');
+    expect(fallback).toHaveTextContent('СКС 42U');
+    expect(fallback).toHaveTextContent('ПРЕЦ.АС');
     expect(screen.queryByTestId('mock-webgl-canvas')).not.toBeInTheDocument();
     expect(document.querySelector('h1')).toBeNull();
+    expect(container.textContent).not.toMatch(/24\/7/);
   });
 
   it('catches Canvas render errors via ErrorBoundary and renders 2D SVG SchematicFallback', async () => {
@@ -94,7 +112,7 @@ describe('DigitalTwinViewport', () => {
     expect(screen.getByText(/WebGL-контекст приостановлен/i)).toBeInTheDocument();
   });
 
-  it('renders 5 visible systems and zero mentions of fire-safety in HUD and 2D SVG', () => {
+  it('renders 6 visible systems incl. SKS, excludes fire-safety, and contains no "24/7"', () => {
     vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(false);
 
     const { container } = renderViewport(<DigitalTwinViewport mode="hero" />);
@@ -105,15 +123,49 @@ describe('DigitalTwinViewport', () => {
     expect(layerGroup).toHaveTextContent('Автоматика и BMS');
     expect(layerGroup).toHaveTextContent('СКУД');
     expect(layerGroup).toHaveTextContent('Видеонаблюдение');
+    expect(layerGroup).toHaveTextContent('СКС');
 
-    // Verify 5 visible system buttons + 1 "Все системы" button = 6 total in layer dock
+    // 6 visible system buttons + 1 "Все системы" button = 7 total in layer dock
     const layerButtons = layerGroup.querySelectorAll('button');
-    expect(layerButtons).toHaveLength(6);
+    expect(layerButtons).toHaveLength(7);
+
+    const telemetry = screen.getByTestId('twin-telemetry-panel');
+    expect(telemetry).toHaveTextContent('КОНТУР МОНИТОРИНГА');
+    expect(telemetry).toHaveTextContent('6 / 6');
 
     const fullText = container.textContent ?? '';
+    expect(fullText).not.toMatch(/24\/7/);
     expect(fullText).not.toMatch(/fire-safety/i);
     expect(fullText).not.toMatch(/Пожарная сигнализация/i);
     expect(fullText).not.toMatch(/ППКП/i);
+  });
+
+  it('renders cleanly in both Light and Dark themes via ThemeProvider with readable light-theme system link', async () => {
+    vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(false);
+    const user = userEvent.setup();
+
+    const lightRender = renderViewport(<DigitalTwinViewport mode="hero" />, {
+      withTheme: 'light',
+    });
+    expect(screen.getByTestId('schematic-fallback')).toHaveAttribute('data-theme-mode', 'light');
+    expect(screen.getByTestId('twin-hud')).toBeInTheDocument();
+
+    // Isolate СКС in light mode and verify high-contrast WCAG AA text color (#4D7C0F -> rgb(77, 124, 15))
+    const layerGroup = screen.getByRole('group', { name: /Инженерные слои здания/i });
+    const sksBtn = Array.from(layerGroup.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('СКС'),
+    );
+    await user.click(sksBtn!);
+    const detailsLink = screen.getByRole('link', { name: /Подробнее о системе/i });
+    expect(detailsLink.style.color).toBe('rgb(77, 124, 15)');
+    lightRender.unmount();
+
+    const darkRender = renderViewport(<DigitalTwinViewport mode="hero" />, {
+      withTheme: 'dark',
+    });
+    expect(screen.getByTestId('schematic-fallback')).toHaveAttribute('data-theme-mode', 'dark');
+    expect(screen.getByTestId('twin-hud')).toBeInTheDocument();
+    darkRender.unmount();
   });
 
   it('switches view modes (xray -> exploded -> solid) and isolates a system with live telemetry', async () => {
@@ -164,7 +216,74 @@ describe('DigitalTwinViewport', () => {
     expect(powerBtn).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('sets aria-hidden="true", hidden class, and data-frameloop="never" when mode="paused"', async () => {
+  it('renders zero-overlap screen-space POI overlay with leader lines and separates colliding POIs', async () => {
+    vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(true);
+    const user = userEvent.setup();
+
+    renderViewport(<DigitalTwinViewport mode="hero" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-webgl-canvas')).toBeInTheDocument();
+    });
+
+    const poiOverlay = screen.getByTestId('poi-overlay');
+    const overviewButtons = poiOverlay.querySelectorAll('button[data-poi-id]');
+    // 6 visible systems in overview mode
+    expect(overviewButtons).toHaveLength(6);
+
+    // Feed 6 intentionally colliding projected anchors at the exact same pixel (500, 300)
+    const ids = Array.from(overviewButtons).map((el) => el.getAttribute('data-poi-id')!);
+    const handle = latestCanvasProps?.poiOverlayRef?.current;
+    expect(handle).toBeTruthy();
+
+    act(() => {
+      handle?.update(
+        ids.map((id) => ({
+          id,
+          slug: 'power',
+          anchorX: 500,
+          anchorY: 300,
+          visible: true,
+          depth: 10,
+        })),
+        1200,
+        720,
+      );
+    });
+
+    // Verify every badge received a unique resolved non-overlapping translate3d position
+    const rects = Array.from(overviewButtons).map((el) => {
+      const transform = (el as HTMLElement).style.transform;
+      const match = transform.match(/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/);
+      expect(match).not.toBeNull();
+      return {
+        x: Number(match![1]),
+        y: Number(match![2]),
+        w: 124,
+        h: 28,
+      };
+    });
+
+    for (let i = 0; i < rects.length; i += 1) {
+      for (let j = i + 1; j < rects.length; j += 1) {
+        const a = rects[i];
+        const b = rects[j];
+        const overlapX = a.x < b.x + b.w && a.x + a.w > b.x;
+        const overlapY = a.y < b.y + b.h && a.y + a.h > b.y;
+        expect(overlapX && overlapY).toBe(false);
+      }
+    }
+
+    // Clicking the SKS POI pill isolates SKS and displays its telemetry badges
+    const sksPoiBtn = screen.getByRole('button', { name: /Изолировать систему: СКС/i });
+    await user.click(sksPoiBtn);
+
+    const telemetry = screen.getByTestId('twin-telemetry-panel');
+    expect(telemetry).toHaveTextContent('SYS-SKS-06');
+    expect(telemetry).toHaveTextContent('96 / 96');
+  });
+
+  it('sets aria-hidden="true", smooth collapse classes, and data-frameloop="never" when mode="paused"', async () => {
     vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(true);
 
     const { rerender } = render(
@@ -178,7 +297,9 @@ describe('DigitalTwinViewport', () => {
     const viewport = screen.getByTestId('digital-twin-viewport');
     expect(viewport).toHaveAttribute('aria-hidden', 'true');
     expect(viewport).toHaveAttribute('data-frameloop', 'never');
-    expect(viewport.className).toContain('hidden');
+    expect(viewport.className).toContain('h-0');
+    expect(viewport.className).toContain('opacity-0');
+    expect(viewport.className).toContain('pointer-events-none');
     // Lazy canvas must NOT mount on direct entry to paused route
     expect(screen.queryByTestId('mock-webgl-canvas')).not.toBeInTheDocument();
 
@@ -213,15 +334,15 @@ describe('DigitalTwinViewport', () => {
     expect(latestCanvasProps?.isPaused).toBe(true);
   });
 
-  it('syncs routeSystemSlug into TwinContext when mode="system"', () => {
+  it('syncs routeSystemSlug (including SKS) into TwinContext when mode="system"', () => {
     vi.spyOn(webglModule, 'isWebGL2Available').mockReturnValue(false);
 
-    renderViewport(<DigitalTwinViewport mode="system" routeSystemSlug="mechanics" />);
+    renderViewport(<DigitalTwinViewport mode="system" routeSystemSlug="sks" />);
 
     const telemetry = screen.getByTestId('twin-telemetry-panel');
-    expect(telemetry).toHaveTextContent('SYS-MEC-02');
-    expect(telemetry).toHaveTextContent('7.2 / 12.1');
-    expect(telemetry).toHaveTextContent('°C');
+    expect(telemetry).toHaveTextContent('SYS-SKS-06');
+    expect(telemetry).toHaveTextContent('96 / 96');
+    expect(telemetry).toHaveTextContent('10');
     // On system page, "Подробнее о системе" hero CTA link is omitted
     expect(screen.queryByRole('link', { name: /Подробнее о системе/i })).not.toBeInTheDocument();
   });
@@ -265,11 +386,12 @@ describe('DigitalTwinViewport', () => {
     });
     expect(latestCanvasProps?.isInteractive).toBe(false);
 
-    const orbitToggle = screen.getByRole('button', { name: /Вращать 3D/i });
+    const orbitToggle = screen.getByRole('button', { name: /Включить вращение 3D/i });
     expect(orbitToggle).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(orbitToggle);
     expect(orbitToggle).toHaveAttribute('aria-pressed', 'true');
+    expect(orbitToggle).toHaveAttribute('aria-label', 'Зафиксировать 3D для прокрутки');
     expect(viewport.style.touchAction).toBe('none');
     expect(latestCanvasProps?.isInteractive).toBe(true);
   });

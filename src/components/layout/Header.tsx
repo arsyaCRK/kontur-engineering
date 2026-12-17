@@ -1,12 +1,14 @@
-import { ChevronDown, Menu, Phone, X } from 'lucide-react';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
+import { useTheme } from '../../context/ThemeContext';
 import { getVisibleSystems } from '../../data/systems';
 import { SystemIcon } from '../ui/SystemIcon';
 
 const MAIN_NAV_LINKS = [
   { to: '/comprehensive', label: 'Комплексное ТО' },
+  { to: '/sla-24-7', label: 'SLA 24/7' },
   { to: '/cases', label: 'Кейсы' },
   { to: '/about', label: 'О компании' },
   { to: '/contacts', label: 'Контакты' },
@@ -28,17 +30,17 @@ function BrandMark() {
         width="26"
         height="26"
         rx="3"
-        fill="#11161E"
-        stroke="#263040"
+        fill="var(--bg-surface)"
+        stroke="var(--border-subtle)"
         strokeWidth="1.5"
       />
       <path
         d="M7 20V8H13.5M14.5 8H21V14.5M21 20H12.5"
-        stroke="#F1F5F9"
+        stroke="var(--text-primary)"
         strokeWidth="1.75"
         strokeLinecap="square"
       />
-      <rect x="11.5" y="11.5" width="5" height="5" rx="1" fill="#22D3EE" />
+      <rect x="11.5" y="11.5" width="5" height="5" rx="1" fill="var(--accent-primary)" />
     </svg>
   );
 }
@@ -46,6 +48,7 @@ function BrandMark() {
 export function Header() {
   const visibleSystems = useMemo(() => getVisibleSystems(), []);
   const location = useLocation();
+  const { theme, isAuto, toggleTheme } = useTheme();
   const [systemsOpen, setSystemsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -107,17 +110,21 @@ export function Header() {
     };
   }, [mobileOpen]);
 
-  const dispatchHref = `tel:${SITE_CONFIG.dispatchPhone24x7.replace(/[^\d+]/g, '')}`;
+  const themeSwitchLabel =
+    theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему';
+  const themeTooltip = `${
+    theme === 'dark' ? 'Тёмная тема' : 'Светлая тема'
+  }${isAuto ? ' (авто по времени суток)' : ''} — нажмите для переключения`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#263040] bg-[#0A0D12]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--header-bg)] backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="group flex min-w-0 items-center gap-2.5 rounded-[4px] py-1"
+          className="group flex min-w-0 items-center gap-2 rounded-[4px] py-1 sm:gap-2.5"
         >
           <BrandMark />
-          <span className="truncate text-xs font-bold tracking-[0.12em] text-[#F1F5F9] sm:text-sm">
+          <span className="whitespace-nowrap text-[11px] font-bold tracking-[0.1em] text-[var(--text-primary)] sm:text-sm sm:tracking-[0.18em]">
             {SITE_CONFIG.brandName}
           </span>
         </Link>
@@ -134,16 +141,18 @@ export function Header() {
               aria-haspopup="true"
               aria-controls="desktop-systems-menu"
               onClick={() => setSystemsOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-3 py-2 text-sm font-medium transition-colors ${
                 systemsOpen || isSystemRoute
-                  ? 'border-[#263040] bg-[#18202B] text-[#F1F5F9]'
-                  : 'border-transparent text-[#94A3B8] hover:bg-[#11161E] hover:text-[#F1F5F9]'
+                  ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
               }`}
             >
               <span>Системы</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-4 w-4 transition-transform ${systemsOpen ? 'rotate-180' : ''}`}
+                className={`h-4 w-4 transition-transform duration-200 ${
+                  systemsOpen ? 'rotate-180' : ''
+                }`}
               />
             </button>
 
@@ -152,10 +161,10 @@ export function Header() {
                 id="desktop-systems-menu"
                 role="menu"
                 aria-label="Инженерные системы"
-                className="absolute left-0 top-full mt-2 w-80 rounded-[6px] border border-[#263040] bg-[#11161E] p-1.5 shadow-2xl"
+                className="kontur-dropdown-enter absolute left-0 top-full mt-2 w-80 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-2xl"
               >
-                <div className="border-b border-[#263040] px-2.5 py-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]">
+                <div className="border-b border-[var(--border-subtle)] px-2.5 py-2">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
                     Контуры технического обслуживания
                   </p>
                 </div>
@@ -169,8 +178,8 @@ export function Header() {
                         className={({ isActive }) =>
                           `flex items-center justify-between gap-3 rounded-[4px] px-2.5 py-2 text-sm transition-colors ${
                             isActive
-                              ? 'bg-[#18202B] text-[#F1F5F9]'
-                              : 'text-[#CBD5E1] hover:bg-[#18202B] hover:text-[#F1F5F9]'
+                              ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                              : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                           }`
                         }
                       >
@@ -185,9 +194,11 @@ export function Header() {
                             color={sys.color}
                             className="h-4 w-4 shrink-0"
                           />
-                          <span className="truncate font-medium">{sys.shortName}</span>
+                          <span className="truncate font-medium text-[var(--text-primary)]">
+                            {sys.shortName}
+                          </span>
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#94A3B8]">
+                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                           {sys.code}
                         </span>
                       </NavLink>
@@ -203,10 +214,10 @@ export function Header() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `rounded-[4px] border px-3 py-2 text-sm font-medium transition-colors ${
+                `whitespace-nowrap rounded-[4px] border px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'border-[#263040] bg-[#18202B] text-[#F1F5F9]'
-                    : 'border-transparent text-[#94A3B8] hover:bg-[#11161E] hover:text-[#F1F5F9]'
+                    ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                 }`
               }
             >
@@ -215,60 +226,73 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
-          <a
-            href={dispatchHref}
-            className="hidden items-center gap-2 rounded-[4px] border border-[#263040] bg-[#11161E] px-2.5 py-1.5 transition-colors hover:border-[#3A475C] xl:inline-flex"
-            title="Круглосуточная аварийная диспетчерская 24/7"
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeSwitchLabel}
+            title={themeTooltip}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
           >
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 shrink-0 rounded-full bg-[#10B981]"
-            />
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#94A3B8]">
-              24/7
-            </span>
-            <span className="font-mono text-xs font-medium tabular-nums text-[#F1F5F9]">
-              {SITE_CONFIG.dispatchPhone24x7}
-            </span>
-          </a>
+            {theme === 'dark' ? (
+              <Sun aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+            ) : (
+              <Moon aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+            )}
+          </button>
 
           <Link
             to="/contacts"
-            className="inline-flex shrink-0 items-center rounded-[4px] bg-[#22D3EE] px-4 py-2 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-[#67E8F9]"
+            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[4px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
-            Запросить аудит
+            Направить ТЗ
           </Link>
         </div>
 
-        <button
-          ref={mobileButtonRef}
-          type="button"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation-drawer"
-          aria-label={mobileOpen ? 'Закрыть меню навигации' : 'Открыть меню навигации'}
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[#263040] bg-[#11161E] text-[#F1F5F9] transition-colors hover:bg-[#18202B] lg:hidden"
-        >
-          {mobileOpen ? (
-            <X aria-hidden="true" className="h-5 w-5" />
-          ) : (
-            <Menu aria-hidden="true" className="h-5 w-5" />
-          )}
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeSwitchLabel}
+            title={themeTooltip}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+          >
+            {theme === 'dark' ? (
+              <Sun aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+            ) : (
+              <Moon aria-hidden="true" className="h-4 w-4 text-[var(--accent-primary)]" />
+            )}
+          </button>
+
+          <button
+            ref={mobileButtonRef}
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={mobileOpen ? 'Закрыть меню навигации' : 'Открыть меню навигации'}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+          >
+            {mobileOpen ? (
+              <X aria-hidden="true" className="h-5 w-5" />
+            ) : (
+              <Menu aria-hidden="true" className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
 
       {mobileOpen ? (
         <div
           id="mobile-navigation-drawer"
-          className="border-t border-[#263040] bg-[#0A0D12] lg:hidden"
+          className="kontur-drawer-enter border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] lg:hidden"
         >
           <nav
             aria-label="Мобильная навигация"
             className="mx-auto max-w-7xl space-y-5 px-3 py-5 sm:px-6"
           >
             <div>
-              <p className="mb-2 px-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3B8]">
+              <p className="mb-2 px-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
                 Инженерные системы
               </p>
               <ul className="space-y-1">
@@ -280,8 +304,8 @@ export function Header() {
                       className={({ isActive }) =>
                         `flex items-center justify-between gap-2 rounded-[4px] border px-2.5 py-2.5 text-sm transition-colors ${
                           isActive
-                            ? 'border-[#263040] bg-[#18202B] text-[#F1F5F9]'
-                            : 'border-transparent text-[#CBD5E1] hover:bg-[#11161E] hover:text-[#F1F5F9]'
+                            ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                            : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                         }`
                       }
                     >
@@ -296,9 +320,11 @@ export function Header() {
                           color={sys.color}
                           className="h-4 w-4 shrink-0"
                         />
-                        <span className="truncate font-medium">{sys.shortName}</span>
+                        <span className="truncate font-medium text-[var(--text-primary)]">
+                          {sys.shortName}
+                        </span>
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#94A3B8]">
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                         {sys.code}
                       </span>
                     </NavLink>
@@ -307,8 +333,8 @@ export function Header() {
               </ul>
             </div>
 
-            <div className="border-t border-[#263040] pt-4">
-              <p className="mb-2 px-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3B8]">
+            <div className="border-t border-[var(--border-subtle)] pt-4">
+              <p className="mb-2 px-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
                 Разделы портала
               </p>
               <ul className="space-y-1">
@@ -320,8 +346,8 @@ export function Header() {
                       className={({ isActive }) =>
                         `block rounded-[4px] border px-2.5 py-2.5 text-sm font-medium transition-colors ${
                           isActive
-                            ? 'border-[#263040] bg-[#18202B] text-[#F1F5F9]'
-                            : 'border-transparent text-[#CBD5E1] hover:bg-[#11161E] hover:text-[#F1F5F9]'
+                            ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                            : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                         }`
                       }
                     >
@@ -332,26 +358,13 @@ export function Header() {
               </ul>
             </div>
 
-            <div className="space-y-3 border-t border-[#263040] pt-4">
-              <a
-                href={dispatchHref}
-                className="flex items-center justify-between gap-2 rounded-[4px] border border-[#263040] bg-[#11161E] px-3 py-2.5"
-              >
-                <span className="flex items-center gap-2 text-xs text-[#94A3B8]">
-                  <Phone aria-hidden="true" className="h-3.5 w-3.5 text-[#10B981]" />
-                  <span>Диспетчерская 24/7</span>
-                </span>
-                <span className="shrink-0 whitespace-nowrap font-mono text-xs font-medium tabular-nums text-[#F1F5F9]">
-                  {SITE_CONFIG.dispatchPhone24x7}
-                </span>
-              </a>
-
+            <div className="border-t border-[var(--border-subtle)] pt-4">
               <Link
                 to="/contacts"
                 onClick={() => setMobileOpen(false)}
-                className="flex w-full items-center justify-center rounded-[4px] bg-[#22D3EE] px-4 py-2.5 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-[#67E8F9]"
+                className="flex w-full items-center justify-center whitespace-nowrap rounded-[4px] bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
-                Запросить аудит
+                Направить ТЗ
               </Link>
             </div>
           </nav>

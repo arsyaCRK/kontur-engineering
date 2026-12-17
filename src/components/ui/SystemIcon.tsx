@@ -1,4 +1,4 @@
-import { Cpu, Fan, Flame, ShieldCheck, Video, Zap } from 'lucide-react';
+import { Cpu, Fan, Flame, Network, ShieldCheck, Video, Zap } from 'lucide-react';
 import type { SystemDefinition } from '../../data/systems';
 
 export interface SystemIconProps {
@@ -13,6 +13,7 @@ const ICON_MAP = {
   cpu: Cpu,
   fan: Fan,
   zap: Zap,
+  network: Network,
   flame: Flame,
 } as const;
 

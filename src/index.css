@@ -13,26 +13,58 @@
 @import "@fontsource/jetbrains-mono/latin-500.css";
 @import "@fontsource/jetbrains-mono/latin-600.css";
 @import "tailwindcss";
+@import "./styles/motion.css";
 
 @theme {
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-:root {
+:root,
+[data-theme="dark"] {
   --bg-canvas: #0A0D12;
   --bg-surface: #11161E;
   --bg-elevated: #18202B;
   --border-subtle: #263040;
+  --border-strong: #334155;
   --text-primary: #F1F5F9;
   --text-muted: #94A3B8;
+
+  --hud-bg: rgba(17, 22, 30, 0.80);
+  --hud-border: rgba(38, 48, 64, 0.92);
+  --header-bg: rgba(10, 13, 18, 0.88);
+  --accent-primary: #22D3EE;
+  --accent-primary-hover: #38BDF8;
+  --accent-primary-fg: #0A0D12;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --grid-line: rgba(38, 48, 64, 0.35);
 
   --sys-power: #F59E0B;
   --sys-mechanics: #22D3EE;
   --sys-automation: #10B981;
   --sys-skud: #F97316;
   --sys-cctv: #3B82F6;
+  --sys-sks: #84CC16;
   --sys-fire-safety: #EF4444;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #E8EEF5;
+  --border-subtle: #CBD5E1;
+  --border-strong: #94A3B8;
+  --text-primary: #0F172A;
+  --text-muted: #475569;
+
+  --hud-bg: rgba(255, 255, 255, 0.86);
+  --hud-border: rgba(148, 163, 184, 0.55);
+  --header-bg: rgba(244, 246, 249, 0.90);
+  --accent-primary: #0369A1;
+  --accent-primary-hover: #075985;
+  --accent-primary-fg: #FFFFFF;
+  --accent-soft: rgba(3, 105, 161, 0.10);
+  --grid-line: rgba(148, 163, 184, 0.28);
 }
 
 html,
@@ -44,11 +76,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+}
+
 .hud-glass {
-  background-color: rgba(17, 22, 30, 0.78);
+  background-color: var(--hud-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--hud-border);
 }
 
 .tabular-nums {
@@ -56,7 +93,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #22D3EE;
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 

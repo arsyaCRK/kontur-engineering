@@ -2,6 +2,7 @@ import {
   Cpu,
   Fan,
   Flame,
+  Network,
   ShieldCheck,
   Video,
   Zap,
@@ -36,6 +37,8 @@ export function TwinSystemIcon({
       return <ShieldCheck {...props} />;
     case 'video':
       return <Video {...props} />;
+    case 'network':
+      return <Network {...props} />;
     case 'flame':
       return <Flame {...props} />;
   }

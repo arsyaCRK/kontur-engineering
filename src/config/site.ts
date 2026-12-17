@@ -3,6 +3,8 @@ export interface SiteConfig {
   tagline: string;
   phone: string;
   dispatchPhone24x7: string;
+  dispatchEmail24x7: string;
+  sla24x7Notice: string;
   email: string;
   address: string;
   workHours: string;
@@ -11,16 +13,18 @@ export interface SiteConfig {
 
 export const SITE_CONFIG: SiteConfig = {
   brandName: 'КОНТУР ИНЖИНИРИНГ',
-  tagline: 'Комплексное техническое обслуживание и диспетчеризация инженерных систем зданий',
+  tagline: 'Техническое обслуживание инженерных систем коммерческих и промышленных зданий',
   phone: '+7 (495) 012-48-10',
   dispatchPhone24x7: '+7 (495) 012-48-24',
-  email: 'audit@kontur-eng.example',
+  dispatchEmail24x7: 'sla-dispatch@kontur-eng.example',
+  sla24x7Notice: 'Круглосуточный приём аварийных заявок и мониторинг объектов по договору на ТО с SLA.',
+  email: 'info@kontur-eng.example',
   address: '125167, г. Москва, Ленинградский пр-т, д. 37, корп. 4, инженерный блок Б',
-  workHours: 'Офис: Пн–Пт 08:30–18:00 · Аварийная диспетчерская: 24/7',
+  workHours: 'Офис: Пн–Пт 08:30–18:00 (приём ТЗ и запросов на расчёт КП)',
   slaMetrics: [
-    { label: 'Реакция диспетчерской', value: '< 15', unit: 'мин' },
-    { label: 'Аварийный выезд бригады', value: '2–4', unit: 'часа' },
-    { label: 'Доступность инженерных систем', value: '99.8', unit: '%' },
-    { label: 'Выполнение регламента ППР', value: '100', unit: '%' },
+    { label: 'Время реакции по SLA', value: '< 15', unit: 'мин' },
+    { label: 'Охват инженерных систем', value: '6', unit: 'контуров' },
+    { label: 'Регламент ППР', value: '100', unit: '%' },
+    { label: 'Срок расчёта КП по ТЗ', value: '1–2', unit: 'раб. дня' },
   ],
 };

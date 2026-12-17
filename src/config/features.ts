@@ -8,6 +8,7 @@ export type SystemSlug =
   | 'automation'
   | 'mechanics'
   | 'power'
+  | 'sks'
   | 'fire-safety';
 
 export type ViewMode = 'xray' | 'exploded' | 'solid';
@@ -18,6 +19,7 @@ const ALL_SYSTEM_SLUGS: ReadonlySet<string> = new Set<SystemSlug>([
   'automation',
   'mechanics',
   'power',
+  'sks',
   'fire-safety',
 ]);
 

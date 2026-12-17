@@ -24,3 +24,17 @@ export function getExplodedOffsetForY(y: number): number {
   if (y < 6.7) return FLOOR_EXPLODE_OFFSETS.floor4;
   return FLOOR_EXPLODE_OFFSETS.roof;
 }
+
+export interface ProjectedPoiItem {
+  id: string;
+  slug: SystemSlug;
+  anchorX: number;
+  anchorY: number;
+  visible: boolean;
+  depth: number;
+}
+
+export interface PoiOverlayHandle {
+  update: (items: ProjectedPoiItem[], viewportWidth: number, viewportHeight: number) => void;
+  clear: () => void;
+}

@@ -6,10 +6,10 @@ import { getSystemBySlug } from '../../data/systems';
 import { useTwin, useTwinCameraRevision } from './TwinContext';
 import { prefersReducedMotion, subscribeReducedMotion } from './webgl';
 
-const DEFAULT_HERO_POSITION = new THREE.Vector3(14, 11, 14);
-const DEFAULT_HERO_TARGET = new THREE.Vector3(0, 2.6, 0);
-const EXPLODED_HERO_POSITION = new THREE.Vector3(18.8, 14.8, 18.8);
-const EXPLODED_HERO_TARGET = new THREE.Vector3(0, 3.6, 0);
+const DEFAULT_HERO_POSITION = new THREE.Vector3(13.6, 10.6, 13.8);
+const DEFAULT_HERO_TARGET = new THREE.Vector3(0, 2.7, 0);
+const EXPLODED_HERO_POSITION = new THREE.Vector3(18.2, 14.4, 18.2);
+const EXPLODED_HERO_TARGET = new THREE.Vector3(0, 3.65, 0);
 
 type OrbitControlsHandle = ComponentRef<typeof OrbitControls>;
 
@@ -52,19 +52,20 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
     }
   }, [interactive, gl]);
 
-  // Recompute target camera preset whenever activeSystem, resetView, viewMode, or portrait width changes
+  // Recompute target camera preset whenever activeSystem, resetView, viewMode, or viewport width changes
   useEffect(() => {
     const system = activeSystem ? getSystemBySlug(activeSystem) : undefined;
     const isExploded = viewMode === 'exploded';
     const explodeLift = isExploded ? 1.1 : 0;
-    const distanceScale = isNarrowCanvas ? 1.24 : 1;
+    // Tighter mobile framing (1.04x) keeps the building large, crisp, and central on phones
+    const distanceScale = isNarrowCanvas ? 1.04 : 1;
 
     if (system) {
       const [px, py, pz] = system.cameraPreset.position;
       const [tx, ty, tz] = system.cameraPreset.target;
       const target = new THREE.Vector3(tx, ty + explodeLift * 0.45, tz);
       const pos = new THREE.Vector3(px, py + explodeLift * 0.55, pz);
-      const offset = pos.sub(target).multiplyScalar(distanceScale * (isExploded ? 1.12 : 1));
+      const offset = pos.sub(target).multiplyScalar(distanceScale * (isExploded ? 1.1 : 1));
       desiredTargetRef.current.copy(target);
       desiredPosRef.current.copy(target).add(offset);
     } else if (isExploded) {
@@ -100,13 +101,14 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
 
     if (isTransitioningRef.current) {
       const delta = Math.min(rawDelta, 0.1);
-      const alpha = reducedMotionRef.current ? 1 : 1 - Math.exp(-4.6 * delta);
+      // Frame-rate independent silky 0.06 lerp per 60fps tick
+      const alpha = reducedMotionRef.current ? 1 : 1 - Math.pow(1 - 0.06, delta * 60);
 
       camera.position.lerp(desiredPosRef.current, alpha);
       controls.target.lerp(desiredTargetRef.current, alpha);
 
-      const posDone = camera.position.distanceTo(desiredPosRef.current) < 0.04;
-      const targetDone = controls.target.distanceTo(desiredTargetRef.current) < 0.04;
+      const posDone = camera.position.distanceTo(desiredPosRef.current) < 0.035;
+      const targetDone = controls.target.distanceTo(desiredTargetRef.current) < 0.035;
       if (posDone && targetDone) {
         camera.position.copy(desiredPosRef.current);
         controls.target.copy(desiredTargetRef.current);
@@ -135,7 +137,7 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
       enableDamping
       dampingFactor={0.07}
       enablePan={false}
-      minDistance={6.5}
+      minDistance={6.2}
       maxDistance={34}
       minPolarAngle={0.22}
       maxPolarAngle={Math.PI / 2 - 0.05}
