@@ -225,7 +225,7 @@ export function PoiOverlay({ overlayHandleRef }: PoiOverlayProps) {
         return;
       }
 
-      const isMobile = viewportWidth < 640;
+      const isMobile = viewportWidth < 768;
       const isDesktop = viewportWidth >= 1024;
       const isIsolated = activeSystem !== null;
       const reduced = reducedMotionRef.current;
@@ -239,9 +239,10 @@ export function PoiOverlay({ overlayHandleRef }: PoiOverlayProps) {
       const safeLeft = isMobile ? 10 : 18;
       const safeRight = Math.max(safeLeft + 100, viewportWidth - (isMobile ? 10 : 18));
       const safeTop = isMobile ? 54 : 66;
+      // On mobile (< 768px), layer dock & telemetry panel sit BELOW the 3D stage box, so the entire canvas bottom is free
       const safeBottom = Math.max(
         safeTop + 60,
-        viewportHeight - (isMobile ? (isIsolated ? 168 : 74) : 102),
+        viewportHeight - (isMobile ? 18 : 102),
       );
 
       // Avoid covering the desktop bottom-right telemetry card in isolated mode

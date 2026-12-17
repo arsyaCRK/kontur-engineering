@@ -33,12 +33,28 @@ function applyThemeToDocument(theme: ThemeMode): void {
   if (typeof document === 'undefined') {
     return;
   }
+  const color = theme === 'light' ? '#E4E5E7' : '#0A0D12';
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', theme === 'light' ? '#E4E5E7' : '#0A0D12');
+  document.documentElement.style.backgroundColor = color;
+
+  // Replace meta[name="theme-color"] node so iOS Safari and Android Chrome repaint the status bar immediately
+  const existingThemeMetas = document.querySelectorAll('meta[name="theme-color"]');
+  existingThemeMetas.forEach((node) => node.remove());
+  const nextMeta = document.createElement('meta');
+  nextMeta.name = 'theme-color';
+  nextMeta.content = color;
+  document.head.appendChild(nextMeta);
+
+  let appleStatus = document.querySelector<HTMLMetaElement>(
+    'meta[name="apple-mobile-web-app-status-bar-style"]'
+  );
+  if (!appleStatus) {
+    appleStatus = document.createElement('meta');
+    appleStatus.name = 'apple-mobile-web-app-status-bar-style';
+    document.head.appendChild(appleStatus);
   }
+  appleStatus.content = theme === 'light' ? 'default' : 'black-translucent';
 }
 
 export interface ThemeContextValue {

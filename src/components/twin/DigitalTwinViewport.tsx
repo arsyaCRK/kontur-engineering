@@ -13,7 +13,7 @@ import { isSystemEnabled, type SystemSlug } from '../../config/features';
 import { PoiOverlay } from './PoiOverlay';
 import { SchematicFallback } from './SchematicFallback';
 import { useTwin } from './TwinContext';
-import { TwinHud } from './TwinHud';
+import { TwinHudBottomDock, TwinHudTopBar } from './TwinHud';
 import type { DigitalTwinViewportProps, PoiOverlayHandle } from './types';
 import {
   isWebGL2Available,
@@ -179,7 +179,7 @@ export function DigitalTwinViewport({
   const modeLayoutClass =
     mode === 'paused'
       ? 'h-0 min-h-0 max-h-0 opacity-0 pointer-events-none overflow-hidden border-b-0'
-      : 'h-[72svh] min-h-[540px] max-h-[680px] sm:h-[68vh] lg:h-[78vh] lg:min-h-[640px] lg:max-h-[820px] opacity-100 border-b border-[var(--border-subtle)]';
+      : 'flex flex-col md:block md:h-[68vh] lg:h-[78vh] lg:min-h-[640px] lg:max-h-[820px] opacity-100 border-b border-[var(--border-subtle)]';
 
   return (
     <section
@@ -194,46 +194,58 @@ export function DigitalTwinViewport({
       }}
       className={`relative w-full overflow-hidden bg-[var(--bg-canvas)] transition-[height,max-height,min-height,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${modeLayoutClass}`}
     >
-      {/* 3D WebGL2 Canvas (lazy-loaded on first active entry, persisted across route transitions) */}
-      {shouldMountCanvas ? (
-        <div
-          data-testid="twin-canvas-host"
-          className={`h-full w-full ${isCanvasInteractive ? 'pointer-events-auto' : 'pointer-events-none'}`}
-        >
-          <TwinCanvasErrorBoundary
-            onError={handleRenderError}
-            fallback={<SchematicFallback reason="error" />}
+      {/* Dedicated 3D Stage Box: full height on md+, fixed tall stage on mobile (< md) so bottom telemetry panel sits underneath without covering the building */}
+      <div
+        data-testid="twin-stage-box"
+        className={
+          mode === 'paused'
+            ? 'relative h-0 w-full overflow-hidden'
+            : 'relative h-[58svh] min-h-[440px] max-h-[580px] w-full overflow-hidden md:h-full md:min-h-0 md:max-h-none'
+        }
+      >
+        {/* 3D WebGL2 Canvas (lazy-loaded on first active entry, persisted across route transitions) */}
+        {shouldMountCanvas ? (
+          <div
+            data-testid="twin-canvas-host"
+            className={`h-full w-full ${isCanvasInteractive ? 'pointer-events-auto' : 'pointer-events-none'}`}
           >
-            <Suspense fallback={<SchematicFallback reason="loading" />}>
-              <LazyDigitalTwinCanvas
-                isPaused={isPaused}
-                isInteractive={isCanvasInteractive}
-                reducedMotion={reducedMotion}
-                onContextLost={handleContextLost}
-                poiOverlayRef={poiOverlayRef}
-              />
-            </Suspense>
-          </TwinCanvasErrorBoundary>
-        </div>
-      ) : (
-        hasEverBeenActive && <SchematicFallback reason={fallbackReason} />
-      )}
+            <TwinCanvasErrorBoundary
+              onError={handleRenderError}
+              fallback={<SchematicFallback reason="error" />}
+            >
+              <Suspense fallback={<SchematicFallback reason="loading" />}>
+                <LazyDigitalTwinCanvas
+                  isPaused={isPaused}
+                  isInteractive={isCanvasInteractive}
+                  reducedMotion={reducedMotion}
+                  onContextLost={handleContextLost}
+                  poiOverlayRef={poiOverlayRef}
+                />
+              </Suspense>
+            </TwinCanvasErrorBoundary>
+          </div>
+        ) : (
+          hasEverBeenActive && <SchematicFallback reason={fallbackReason} />
+        )}
 
-      {/* Zero-Overlap Screen-Space POI Overlay with SVG Leader Lines (3D mode only) */}
-      {shouldMountCanvas && mode !== 'paused' && (
-        <PoiOverlay overlayHandleRef={poiOverlayRef} />
-      )}
+        {/* Zero-Overlap Screen-Space POI Overlay with SVG Leader Lines (3D mode only) */}
+        {shouldMountCanvas && mode !== 'paused' && (
+          <PoiOverlay overlayHandleRef={poiOverlayRef} />
+        )}
 
-      {/* Frosted Planpoint HUD Overlay */}
-      {mode !== 'paused' && (
-        <TwinHud
-          mode={mode}
-          isFallback={shouldUseFallback}
-          showTouchOrbitToggle={isNarrowViewport}
-          touchOrbitEnabled={touchOrbitEnabled}
-          onToggleTouchOrbit={handleToggleTouchOrbit}
-        />
-      )}
+        {/* Top Bar HUD (view modes + orbit toggle) */}
+        {mode !== 'paused' && (
+          <TwinHudTopBar
+            isFallback={shouldUseFallback}
+            showTouchOrbitToggle={isNarrowViewport}
+            touchOrbitEnabled={touchOrbitEnabled}
+            onToggleTouchOrbit={handleToggleTouchOrbit}
+          />
+        )}
+      </div>
+
+      {/* Bottom Dock: below 3D stage on mobile (< md), floating frosted overlay on md+ */}
+      {mode !== 'paused' && <TwinHudBottomDock mode={mode} />}
     </section>
   );
 }

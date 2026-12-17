@@ -26,34 +26,25 @@ const VIEW_MODES: ReadonlyArray<{
   { id: 'solid', label: 'Фасад', icon: Building2 },
 ];
 
-export interface TwinHudProps {
-  mode: TwinViewportMode;
+export interface TwinHudTopBarProps {
   isFallback: boolean;
   showTouchOrbitToggle: boolean;
   touchOrbitEnabled: boolean;
   onToggleTouchOrbit: () => void;
 }
 
-export function TwinHud({
-  mode,
+export function TwinHudTopBar({
   isFallback,
   showTouchOrbitToggle,
   touchOrbitEnabled,
   onToggleTouchOrbit,
-}: TwinHudProps) {
-  const { activeSystem, viewMode, setActiveSystem, setViewMode, resetView } = useTwin();
-  const theme = useSafeTheme();
-  const visibleSystems = useMemo(() => getVisibleSystems(), []);
-
-  const activeSystemDef = useMemo(
-    () => (activeSystem ? visibleSystems.find((sys) => sys.slug === activeSystem) : undefined),
-    [activeSystem, visibleSystems],
-  );
+}: TwinHudTopBarProps) {
+  const { viewMode, setViewMode } = useTwin();
 
   return (
     <div
-      data-testid="twin-hud"
-      className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-2.5 sm:p-4 lg:p-5"
+      data-testid="twin-hud-top"
+      className="pointer-events-none absolute inset-x-0 top-0 z-20 p-2.5 sm:p-4 lg:p-5"
     >
       {/* TOP BAR: Compact single row on mobile (view modes + orbit lock) to maximize 3D visibility */}
       <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1.5 sm:gap-2">
@@ -130,8 +121,30 @@ export function TwinHud({
           )}
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* BOTTOM DOCK: Layer Selector Pills + Live Telemetry Card */}
+export interface TwinHudBottomDockProps {
+  mode: TwinViewportMode;
+}
+
+export function TwinHudBottomDock({ mode }: TwinHudBottomDockProps) {
+  const { activeSystem, setActiveSystem, resetView } = useTwin();
+  const theme = useSafeTheme();
+  const visibleSystems = useMemo(() => getVisibleSystems(), []);
+
+  const activeSystemDef = useMemo(
+    () => (activeSystem ? visibleSystems.find((sys) => sys.slug === activeSystem) : undefined),
+    [activeSystem, visibleSystems],
+  );
+
+  return (
+    <div
+      data-testid="twin-hud"
+      className="relative z-20 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 sm:p-3 md:pointer-events-none md:absolute md:inset-x-0 md:bottom-0 md:border-t-0 md:bg-transparent md:p-4 lg:p-5"
+    >
+      {/* BOTTOM DOCK: Placed below the 3D model on mobile (< md) so it never covers the building; floats over bottom on md+ */}
       <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
         {/* Layer selector dock */}
         <div
@@ -189,10 +202,10 @@ export function TwinHud({
           })}
         </div>
 
-        {/* Telemetry Readout Panel (hidden on < lg when no system is isolated to keep building unobstructed) */}
+        {/* Telemetry Readout Panel: sits cleanly below 3D stage on mobile (< md), floats bottom-right on md+ */}
         <div
           data-testid="twin-telemetry-panel"
-          className={`hud-glass pointer-events-auto w-full rounded-[4px] p-3 sm:max-w-sm lg:w-80 shrink-0 ${
+          className={`hud-glass pointer-events-auto w-full rounded-[4px] p-3 md:max-w-sm lg:w-80 shrink-0 ${
             activeSystemDef ? 'block' : 'hidden lg:block'
           }`}
           style={
