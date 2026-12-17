@@ -40,13 +40,13 @@ export function SchematicFallback({ reason = 'no-webgl' }: SchematicFallbackProp
   // Theme-adaptive architectural fills/strokes for 2D SVG cross-section
   const svgColors = isLight
     ? {
-        datum: '#94A3B8',
-        label: '#475569',
-        slab: isSolid ? '#CBD5E1' : '#E2E8F0',
-        slabStroke: '#64748B',
-        shell: isSolid ? 'rgba(203, 213, 225, 0.82)' : 'rgba(248, 250, 252, 0.78)',
-        shellStroke: '#94A3B8',
-        basementFill: 'rgba(226, 232, 240, 0.72)',
+        datum: '#9298A0',
+        label: '#52565E',
+        slab: isSolid ? '#C2C6CC' : '#D9DCE0',
+        slabStroke: '#636973',
+        shell: isSolid ? 'rgba(194, 198, 204, 0.84)' : 'rgba(241, 242, 244, 0.78)',
+        shellStroke: '#9298A0',
+        basementFill: 'rgba(217, 220, 224, 0.76)',
         powerFill: 'rgba(245, 158, 11, 0.14)',
         mechFill: 'rgba(34, 211, 238, 0.14)',
         bmsFill: 'rgba(16, 185, 129, 0.14)',
