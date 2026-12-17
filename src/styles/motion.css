@@ -14,12 +14,12 @@
 }
 
 [data-theme="light"] {
-  --status-ok: #047857;
-  --status-ok-soft: rgba(4, 120, 87, 0.10);
-  --status-warn: #B45309;
-  --status-warn-soft: rgba(180, 83, 9, 0.10);
-  --status-danger: #B91C1C;
-  --status-danger-soft: rgba(185, 28, 28, 0.10);
+  --status-ok: #065F46;
+  --status-ok-soft: rgba(6, 95, 70, 0.13);
+  --status-warn: #92400E;
+  --status-warn-soft: rgba(146, 64, 14, 0.13);
+  --status-danger: #991B1B;
+  --status-danger-soft: rgba(153, 27, 27, 0.13);
 }
 
 @layer base {

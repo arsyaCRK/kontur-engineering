@@ -157,7 +157,7 @@ describe('DigitalTwinViewport', () => {
     );
     await user.click(sksBtn!);
     const detailsLink = screen.getByRole('link', { name: /Подробнее о системе/i });
-    expect(detailsLink.style.color).toBe('rgb(77, 124, 15)');
+    expect(detailsLink.style.color).toBe('rgb(63, 98, 18)');
     lightRender.unmount();
 
     const darkRender = renderViewport(<DigitalTwinViewport mode="hero" />, {
