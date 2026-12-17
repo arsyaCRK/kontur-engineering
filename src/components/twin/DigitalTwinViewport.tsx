@@ -236,8 +236,8 @@ export function DigitalTwinViewport({
                 isCanvasInteractive ? 'pointer-events-auto' : 'pointer-events-none'
               } ${
                 is3DReady
-                  ? 'opacity-100 scale-100 blur-0'
-                  : 'opacity-0 scale-[0.965] blur-[3px]'
+                  ? 'opacity-100 blur-0'
+                  : 'opacity-0 blur-[3px]'
               }`}
             >
               <TwinCanvasErrorBoundary

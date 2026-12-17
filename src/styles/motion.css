@@ -151,13 +151,12 @@
   animation: kontur-scan-beam 1.9s var(--ease-arch) infinite;
 }
 
-/* Smooth 2D blueprint -> 3D WebGL crossfade + architectural zoom morph */
+/* Smooth 2D blueprint -> 3D WebGL crossfade (no CSS scale on 3D host so R3F never measures a scaled rect) */
 .kontur-3d-reveal {
   transition:
     opacity 750ms var(--ease-arch),
-    transform 820ms var(--ease-arch),
     filter 750ms var(--ease-arch);
-  will-change: opacity, transform, filter;
+  will-change: opacity, filter;
 }
 
 .kontur-2d-morph {
