@@ -179,9 +179,7 @@ export function DigitalTwinViewport({
   const modeLayoutClass =
     mode === 'paused'
       ? 'h-0 min-h-0 max-h-0 opacity-0 pointer-events-none overflow-hidden border-b-0'
-      : mode === 'hero'
-        ? 'h-[72svh] min-h-[540px] max-h-[680px] sm:h-[68vh] lg:h-[78vh] lg:min-h-[640px] lg:max-h-[820px] opacity-100 border-b border-[var(--border-subtle)]'
-        : 'h-[52svh] min-h-[420px] sm:h-[52vh] lg:h-[56vh] lg:min-h-[480px] lg:max-h-[560px] opacity-100 border-b border-[var(--border-subtle)]';
+      : 'h-[72svh] min-h-[540px] max-h-[680px] sm:h-[68vh] lg:h-[78vh] lg:min-h-[640px] lg:max-h-[820px] opacity-100 border-b border-[var(--border-subtle)]';
 
   return (
     <section
