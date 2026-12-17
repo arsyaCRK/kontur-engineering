@@ -697,15 +697,16 @@ export function BuildingModel({ theme: themeProp }: BuildingModelProps) {
       {/* Architectural CAD Ground Stage */}
       <Grid
         position={[0, -2.04, 0]}
-        args={[38, 38]}
+        args={[42, 42]}
         cellSize={1}
-        cellThickness={0.55}
+        cellThickness={0.85}
         cellColor={palette.gridCell}
         sectionSize={4}
-        sectionThickness={1.0}
+        sectionThickness={1.45}
         sectionColor={palette.gridSection}
-        fadeDistance={32}
-        fadeStrength={1.65}
+        fadeDistance={36}
+        fadeStrength={1.5}
+        fadeFrom={0}
         infiniteGrid
       />
       <ContactShadows
